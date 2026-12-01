@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One group for the whole dashboard (both tabs). Nobody is added automatically:
+         assign it user by user. -->
+    <record id="group_zups_dashboard_viewer" model="res.groups">
+        <field name="name">ZUPS Dashboard Viewer</field>
+        <field name="category_id" ref="base.module_category_usability"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,85 @@
+/* ZUPS dashboard. Every rule is scoped under .o_zups so the existing
+   dashboards are not affected. The map labels reuse the existing map.css. */
+body.o_zups_dashboard_mode .o_main_navbar { display: none !important; }
+
+.o_zups {
+    --zs-side: #0f1530; --zs-side-2: #1a2145; --zs-side-fg: #e8ebf7; --zs-side-muted: #8d96b8;
+    --zs-accent: #2f4fd8; --zs-bg: #eaedf3; --zs-panel: #fff; --zs-line: #dde2ee; --zs-muted: #5d667f; --zs-fg: #14182b;
+    display: grid; grid-template-columns: 250px minmax(0, 1fr); height: 100vh; min-height: 0; overflow: hidden;
+    background: var(--zs-bg); color: var(--zs-fg); font-size: 14px;
+}
+.o_zups * { box-sizing: border-box; }
+.o_zups_side { background: var(--zs-side); color: var(--zs-side-fg); padding: 18px 18px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; }
+.o_zups_brand { font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.o_zups_lang { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.o_zups_lang button { background: var(--zs-side-2); color: var(--zs-side-fg); border: 1px solid #2a3363; border-radius: 6px; padding: 8px; font-weight: 600; font-size: 12px; cursor: pointer; }
+.o_zups_lang button.active { background: #1d3a9a; border-color: #3a57d6; }
+.o_zups_side_title { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--zs-side-muted); font-weight: 600; }
+.o_zups_field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--zs-side-muted); margin: 0; }
+.o_zups_field select { background: var(--zs-side-2); color: var(--zs-side-fg); border: 1px solid #2a3363; border-radius: 6px; padding: 7px 10px; font-size: 14px; width: 100%; }
+.o_zups_spacer { flex: 1; }
+.o_zups_user { border-top: 1px solid #1e2650; padding-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.o_zups_user_name { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.o_zups_logout { background: #1d1328; color: #f0c7d6; border: 1px solid #4a2a3f; border-radius: 6px; padding: 10px; font-weight: 600; cursor: pointer; }
+.o_zups_reset { background: transparent; color: var(--zs-side-fg); border: 1px solid #3a4372; border-radius: 6px; padding: 10px; font-weight: 600; cursor: pointer; }
+
+.o_zups_main { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+.o_zups_tabs { background: var(--zs-panel); border-bottom: 1px solid var(--zs-line); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 20px; }
+.o_zups_tab { background: var(--zs-panel); border: 1px solid var(--zs-line); border-radius: 99px; color: var(--zs-muted); font-weight: 700; font-size: 15px; padding: 9px 22px; cursor: pointer; }
+.o_zups_tab.active { background: var(--zs-accent); border-color: var(--zs-accent); color: #fff; box-shadow: 0 4px 14px rgba(80, 110, 255, .35); }
+.o_zups_cur { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--zs-muted); }
+.o_zups_seg { display: flex; border: 1px solid var(--zs-line); border-radius: 99px; overflow: hidden; }
+.o_zups_seg button { border: 0; background: var(--zs-panel); color: var(--zs-muted); padding: 7px 14px; font-weight: 600; cursor: pointer; }
+.o_zups_seg button.active { background: var(--zs-accent); color: #fff; }
+.o_zups_rate { display: flex; align-items: center; gap: 6px; margin: 0; }
+.o_zups_rate input { width: 84px; border: 1px solid var(--zs-line); border-radius: 6px; padding: 5px 8px; font-weight: 600; }
+
+.o_zups_stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; padding: 16px 20px; align-items: start; }
+.o_zups_mapwrap { background: #e6e9f0; border-radius: 12px; position: sticky; top: 12px; height: calc(100vh - 110px); min-height: 480px; overflow: hidden; }
+.o_zups_mapwrap .o_map_root { height: 100%; }
+.o_zups_kpis { position: absolute; top: 16px; left: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 900; pointer-events: none; }
+.o_zups_kpi { background: linear-gradient(135deg, #3558e0, #26379c); color: #fff; border-radius: 12px; padding: 12px 18px; box-shadow: 0 10px 30px rgba(38, 55, 156, .3); }
+.o_zups_kpi small { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+.o_zups_kpi i { display: block; font-style: normal; font-size: 12px; opacity: .85; }
+.o_zups_kpi b { font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.o_zups_loading { position: absolute; right: 16px; bottom: 14px; z-index: 900; background: rgba(15, 21, 48, .85); color: #fff; border-radius: 8px; padding: 8px 12px; font-size: 12px; }
+.o_zups_loading_first { padding: 60px; text-align: center; font-size: 28px; color: var(--zs-muted); }
+
+.o_zups_col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.o_zups_two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.o_zups_card { background: var(--zs-panel); border: 1px solid var(--zs-line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.o_zups_card h3 { margin: 0 0 12px; font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--zs-muted); font-weight: 700; }
+.o_zups_chart { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.o_zups_chart svg { width: 100%; max-width: 150px; height: auto; }
+.o_zups_legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: 12px; color: var(--zs-muted); }
+.o_zups_legend span { display: inline-flex; align-items: center; gap: 6px; }
+.o_zups_legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.o_zups_error { background: #fdecea; color: #8a1f17; border: 1px solid #f5c2bd; border-radius: 8px; padding: 12px 14px; }
+
+.o_zups_bars { display: flex; flex-direction: column; gap: 8px; }
+.o_zups_bar { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.o_zups_track { background: #f3f5fa; border-radius: 4px; height: 20px; overflow: hidden; }
+.o_zups_fill { height: 100%; border-radius: 4px; }
+.o_zups_val { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.o_zups em { font-style: normal; color: var(--zs-muted); font-weight: 500; }
+.o_zups_dual { display: grid; grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1fr); gap: 6px 12px; align-items: center; }
+.o_zups_dual .hd { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--zs-muted); font-weight: 600; }
+.o_zups_dual .cell { min-width: 0; }
+.o_zups_dual .v { font-size: 12px; font-weight: 600; margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.o_zups_status { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.o_zups_tile { position: relative; text-align: left; border: 0; background: #f3f5fa; border-radius: 8px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.o_zups_tile i { position: absolute; top: 14px; right: 12px; width: 10px; height: 10px; border-radius: 50%; }
+.o_zups_tile small { font-size: 12px; color: var(--zs-muted); font-weight: 600; }
+.o_zups_tile b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.o_zups_tile span { font-size: 12px; color: var(--zs-muted); }
+.o_zups_stack { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: #f3f5fa; margin-top: 14px; }
+
+@media (max-width: 1100px) {
+    .o_zups_stage { grid-template-columns: 1fr; }
+    .o_zups_mapwrap { position: relative; height: 620px; }
+}
+@media (max-width: 820px) {
+    .o_zups { grid-template-columns: 1fr; }
+    .o_zups_two, .o_zups_status { grid-template-columns: 1fr 1fr; }
+}

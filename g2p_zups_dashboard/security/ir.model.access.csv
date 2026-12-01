@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_zups_dashboard_logic_viewer,zups dashboard logic viewer,model_g2p_zups_dashboard_logic,g2p_zups_dashboard.group_zups_dashboard_viewer,1,0,0,0

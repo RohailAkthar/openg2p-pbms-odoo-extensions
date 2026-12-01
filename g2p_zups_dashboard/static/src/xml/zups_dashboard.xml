@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="g2p_zups_dashboard.Main">
+        <div class="o_zups">
+            <aside class="o_zups_side">
+                <div class="o_zups_brand"><i class="fa fa-globe"/> <span t-esc="tr('title')"/></div>
+
+                <div class="o_zups_lang">
+                    <button type="button" t-att-class="state.lang === 'en' ? 'active' : ''" t-on-click="() => this.setLang('en')">ENG</button>
+                    <button type="button" t-att-class="state.lang === 'sw' ? 'active' : ''" t-on-click="() => this.setLang('sw')">SW</button>
+                </div>
+
+                <div class="o_zups_side_title" t-esc="tr('refine')"/>
+
+                <label class="o_zups_field">
+                    <span t-esc="tr('region')"/>
+                    <select t-on-change="(ev) => this.setFilter('region', ev.target.value)">
+                        <option value="" t-att-selected="!state.filters.region" t-esc="tr('allRegions')"/>
+                        <t t-foreach="state.init.regions" t-as="r" t-key="r.code">
+                            <option t-att-value="r.name" t-att-selected="state.filters.region === r.name"><t t-esc="r.name"/></option>
+                        </t>
+                    </select>
+                </label>
+
+                <label class="o_zups_field">
+                    <span t-esc="tr('district')"/>
+                    <select t-on-change="(ev) => this.setFilter('district', ev.target.value)">
+                        <option value="" t-att-selected="!state.filters.district" t-esc="tr('allDistricts')"/>
+                        <t t-foreach="districtOptions" t-as="d" t-key="d.code">
+                            <option t-att-value="d.name" t-att-selected="state.filters.district === d.name"><t t-esc="d.name"/></option>
+                        </t>
+                    </select>
+                </label>
+
+                <label class="o_zups_field" t-if="!isRegistry">
+                    <span t-esc="tr('program')"/>
+                    <select t-on-change="(ev) => this.setFilter('program_id', ev.target.value)">
+                        <option value="" t-att-selected="!state.filters.program_id" t-esc="tr('allPrograms')"/>
+                        <t t-foreach="state.init.programs" t-as="p" t-key="p.id">
+                            <option t-att-value="p.id" t-att-selected="state.filters.program_id === p.id"><t t-esc="p.name"/></option>
+                        </t>
+                    </select>
+                </label>
+
+                <label class="o_zups_field" t-if="!isRegistry and state.init.cycles.length">
+                    <span t-esc="tr('month')"/>
+                    <select t-on-change="(ev) => this.setFilter('cycle_id', ev.target.value)">
+                        <option value="" t-att-selected="!state.filters.cycle_id" t-esc="tr('allMonths')"/>
+                        <t t-foreach="cycleOptions" t-as="c" t-key="c.id">
+                            <option t-att-value="c.id" t-att-selected="state.filters.cycle_id === c.id">
+                                <t t-esc="c.name"/><t t-if="c.date"> (<t t-esc="c.date"/>)</t>
+                            </option>
+                        </t>
+                    </select>
+                </label>
+
+                <label class="o_zups_field">
+                    <span t-esc="tr('gender')"/>
+                    <select t-on-change="(ev) => this.setFilter('gender', ev.target.value)">
+                        <option value="" t-att-selected="!state.filters.gender" t-esc="tr('allGenders')"/>
+                        <option value="male" t-att-selected="state.filters.gender === 'male'" t-esc="tr('male')"/>
+                        <option value="female" t-att-selected="state.filters.gender === 'female'" t-esc="tr('female')"/>
+                    </select>
+                </label>
+
+                <label class="o_zups_field" t-if="isRegistry">
+                    <span t-esc="tr('status')"/>
+                    <select t-on-change="(ev) => this.setFilter('status', ev.target.value)">
+                        <option value="" t-att-selected="!state.filters.status" t-esc="tr('allStatuses')"/>
+                        <option value="active" t-att-selected="state.filters.status === 'active'" t-esc="tr('active')"/>
+                        <option value="suspended" t-att-selected="state.filters.status === 'suspended'" t-esc="tr('suspended')"/>
+                        <option value="deceased" t-att-selected="state.filters.status === 'deceased'" t-esc="tr('deceased')"/>
+                        <option value="inactive" t-att-selected="state.filters.status === 'inactive'" t-esc="tr('inactive')"/>
+                    </select>
+                </label>
+
+                <label class="o_zups_field">
+                    <span t-esc="tr('age')"/>
+                    <select t-on-change="(ev) => this.setFilter('age_bucket', ev.target.value)">
+                        <option value="" t-att-selected="!state.filters.age_bucket" t-esc="tr('allAges')"/>
+                        <t t-foreach="['u70', '70-75', '76-80', '81-85', '86-90', '91-95', '96-100', '101+']" t-as="b" t-key="b">
+                            <option t-att-value="b" t-att-selected="state.filters.age_bucket === b"><t t-esc="ageLabel(b)"/></option>
+                        </t>
+                    </select>
+                </label>
+
+                <button type="button" class="o_zups_reset" t-if="hasFilters" t-on-click="resetFilters">
+                    <i class="fa fa-undo"/> <t t-esc="tr('reset')"/>
+                </button>
+                <div class="o_zups_spacer"/>
+                <div class="o_zups_user">
+                    <div class="o_zups_user_name"><i class="fa fa-user-circle"/> <span t-esc="userName"/></div>
+                    <button type="button" class="o_zups_logout" t-on-click="logout"><i class="fa fa-sign-out"/> <t t-esc="tr('logout')"/></button>
+                </div>
+            </aside>
+
+            <main class="o_zups_main">
+                <div class="o_zups_tabs" role="tablist">
+                    <button type="button" role="tab" t-if="state.init.can_registry"
+                            t-att-class="'o_zups_tab ' + (isRegistry ? 'active' : '')" t-on-click="() => this.setTab('registry')">
+                        <t t-esc="tr('registry')"/>
+                    </button>
+                    <button type="button" role="tab" t-if="state.init.can_beneficiary"
+                            t-att-class="'o_zups_tab ' + (!isRegistry ? 'active' : '')" t-on-click="() => this.setTab('beneficiary')">
+                        <t t-esc="tr('beneficiaries')"/>
+                    </button>
+                    <div class="o_zups_cur" t-if="!isRegistry">
+                        <span t-esc="tr('currency')"/>
+                        <div class="o_zups_seg">
+                            <button type="button" t-att-class="state.currency === 'TZS' ? 'active' : ''" t-on-click="() => this.setCurrency('TZS')">TSh</button>
+                            <button type="button" t-att-class="state.currency === 'USD' ? 'active' : ''" t-on-click="() => this.setCurrency('USD')">$ USD</button>
+                        </div>
+                        <label class="o_zups_rate">
+                            <span t-esc="tr('rate')"/>
+                            <input type="number" min="1" step="10" t-att-value="state.rate" t-on-input="(ev) => this.setRate(ev.target.value)"/>
+                            <span>TSh</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="o_zups_stage" t-if="state.ready">
+                    <div class="o_zups_mapwrap">
+                        <ZupsMap data="mapData"
+                                 map_geojson="state.geojson"
+                                 filters="mapFilters"
+                                 extra="mapExtra"
+                                 region_data="mapRegionData"
+                                 format="moneyFn"
+                                 show_percent="isRegistry"
+                                 onMapClick="onMapClick"/>
+                        <div class="o_zups_kpis">
+                            <div class="o_zups_kpi">
+                                <small t-esc="kpiTitle"/>
+                                <b t-esc="fmt(kpiValue)"/>
+                            </div>
+                            <t t-if="!isRegistry and data and data.ok">
+                                <div class="o_zups_kpi">
+                                    <small t-esc="tr('disbursed')"/>
+                                    <b t-esc="money(data.kpi.total_disbursed)"/>
+                                </div>
+                                <div class="o_zups_kpi">
+                                    <small t-esc="tr('budget')"/>
+                                    <b t-esc="money(data.kpi.total_budget)"/>
+                                </div>
+                            </t>
+                        </div>
+                        <div class="o_zups_loading" t-if="state.loading"><i class="fa fa-spinner fa-spin"/> <t t-esc="tr('loading')"/></div>
+                    </div>
+
+                    <div class="o_zups_col">
+                        <div class="o_zups_error" t-if="failed" t-esc="tr('error')"/>
+
+                        <div class="o_zups_two">
+                            <div class="o_zups_card">
+                                <h3 t-esc="tr('ageDist')"/>
+                                <div class="o_zups_chart">
+                                    <svg viewBox="0 0 200 200" role="img">
+                                        <t t-foreach="agePie" t-as="s" t-key="s.key">
+                                            <path t-att-d="s.d" t-att-fill="s.color" t-att-opacity="s.dim ? 0.3 : 1" stroke="#fff" stroke-width="1.5"/>
+                                        </t>
+                                    </svg>
+                                    <div class="o_zups_legend">
+                                        <span t-foreach="agePie" t-as="s" t-key="s.key">
+                                            <i t-att-style="'background:' + s.color"/><t t-esc="s.label + ' · ' + fmt(s.value) + ' (' + s.share + '%)'"/>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_zups_card">
+                                <h3 t-esc="tr('genderSplit')"/>
+                                <div class="o_zups_chart">
+                                    <svg viewBox="0 0 200 200" role="img">
+                                        <t t-foreach="genderPie" t-as="s" t-key="s.key">
+                                            <path t-att-d="s.d" t-att-fill="s.color" t-att-opacity="s.dim ? 0.3 : 1" stroke="#fff" stroke-width="1.5"/>
+                                        </t>
+                                    </svg>
+                                    <div class="o_zups_legend">
+                                        <span t-foreach="genderPie" t-as="s" t-key="s.key">
+                                            <i t-att-style="'background:' + s.color"/><t t-esc="s.label + ' · ' + fmt(s.value) + ' (' + s.share + '%)'"/>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="o_zups_card">
+                            <h3 t-esc="tr('regionDist')"/>
+                            <div t-if="isRegistry" class="o_zups_bars">
+                                <div class="o_zups_bar" t-foreach="regionRows" t-as="r" t-key="r.raw" t-att-style="r.dim ? 'opacity:.35' : ''">
+                                    <span t-esc="r.name"/>
+                                    <div class="o_zups_track"><div class="o_zups_fill" t-att-style="'width:' + r.countW + '%;background:' + r.color"/></div>
+                                    <span class="o_zups_val"><t t-esc="fmt(r.count)"/> <em>(<t t-esc="r.countPct"/>%)</em></span>
+                                </div>
+                            </div>
+                            <div t-else="" class="o_zups_dual">
+                                <div class="hd"/>
+                                <div class="hd" t-esc="tr('count')"/>
+                                <div class="hd" t-esc="tr('amount')"/>
+                                <t t-foreach="regionRows" t-as="r" t-key="r.raw">
+                                    <div t-att-style="r.dim ? 'opacity:.35' : ''" t-esc="r.name"/>
+                                    <div class="cell" t-att-style="r.dim ? 'opacity:.35' : ''">
+                                        <div class="o_zups_track"><div class="o_zups_fill" t-att-style="'width:' + r.countW + '%;background:' + r.color"/></div>
+                                        <div class="v"><t t-esc="fmt(r.count)"/> <em>(<t t-esc="r.countPct"/>%)</em></div>
+                                    </div>
+                                    <div class="cell" t-att-style="r.dim ? 'opacity:.35' : ''">
+                                        <div class="o_zups_track"><div class="o_zups_fill" t-att-style="'width:' + r.amountW + '%;background:' + r.color"/></div>
+                                        <div class="v"><t t-esc="money(r.amount)"/> <em>(<t t-esc="r.amountPct"/>%)</em></div>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+
+                        <div class="o_zups_card" t-if="isRegistry">
+                            <h3 t-esc="tr('statusT')"/>
+                            <div class="o_zups_status">
+                                <button type="button" class="o_zups_tile" t-foreach="statusTiles" t-as="s" t-key="s.key"
+                                        t-att-style="s.dim ? 'opacity:.4' : ''" t-on-click="() => this.toggleStatus(s.key)">
+                                    <i t-att-style="'background:' + s.color"/>
+                                    <small t-esc="s.label"/>
+                                    <b t-esc="fmt(s.value)"/>
+                                    <span><t t-esc="s.share.toFixed(1)"/>%</span>
+                                </button>
+                            </div>
+                            <div class="o_zups_stack">
+                                <div t-foreach="statusTiles" t-as="s" t-key="s.key" t-att-style="'width:' + s.share + '%;background:' + s.color"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="o_zups_loading_first" t-else=""><i class="fa fa-spinner fa-spin"/></div>
+            </main>
+        </div>
+    </t>
+</templates>
