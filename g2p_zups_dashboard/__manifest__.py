@@ -3,6 +3,7 @@
     "summary": "Single dashboard: Pensioner Registry (Social Registry) and Beneficiaries (PBMS).",
     "version": "17.0.1.0.0",
     "category": "OpenG2P",
+    "description": "One dashboard with two tabs: Pensioner Registry (Social Registry) and Beneficiaries (PBMS). Read-only. See README.md for details.",
     "depends": ["web", "g2p_pbms", "g2p_pbms_dashboard"],
     "data": [
         "security/zups_dashboard_security.xml",
