@@ -22,7 +22,8 @@ One dashboard with two tabs:
   The user can still type another rate on the page.
 
 ## Definitions
-* Pensioner Registry total: individual registrants, not groups, not archived (all statuses).
+* Pensioner Registry: individual registrants, not groups. Active = not archived. Suspending, marking deceased or
+  inactive archives the record in this registry, so archived records with those statuses are counted in their tiles.
   Status values: Active, Suspended, Deceased, Inactive.
 * Amounts: the entitlement value of the program's benefit code (PBMS stores it as {"<benefit code id>": 50000.0}).
   With no program chosen, the benefit codes of all programs are used. A person in several lists counts once.

@@ -262,9 +262,12 @@ class ZupsDashboardLogic(models.Model):
             return result
         try:
             cur = conn.cursor()
-            # Same population as the existing registry dashboard: individual
-            # registrants (not groups) that are not archived. One grouped
-            # query; every filter is then applied here, so filters can be
+            # Individual registrants (not groups). In this registry, suspending, marking
+            # deceased or marking inactive also ARCHIVES the record (active = false), so
+            # archived records with one of those statuses are included, otherwise those
+            # tiles would always be 0. Archived records with status "active" (removed by
+            # imports or draft clean-up) are not pensioners and stay out.
+            # One grouped query; every filter is then applied here, so filters can be
             # combined freely.
             cur.execute(
                 """
@@ -281,7 +284,8 @@ class ZupsDashboardLogic(models.Model):
                 LEFT JOIN g2p_district d ON p.district = d.id
                 WHERE p.is_registrant = TRUE
                   AND COALESCE(p.is_group, FALSE) = FALSE
-                  AND p.active = TRUE
+                  AND (p.active = TRUE
+                       OR LOWER(COALESCE(NULLIF(p.status, ''), 'active')) IN ('suspended', 'deceased', 'inactive'))
                 GROUP BY 1, 2, 3, 4, 5
                 """
             )
