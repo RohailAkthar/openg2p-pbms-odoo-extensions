@@ -11,3 +11,5 @@ from . import transfer_labels
 from . import entitlement_defaults
 
 from . import enrolment_auto_approval
+
+from . import program_status_rules

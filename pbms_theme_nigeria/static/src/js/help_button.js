@@ -34,8 +34,8 @@ const HELP = {
         ],
     },
     "enrolment cycles": {
-        title: "Enrollment cycles",
-        intro: "Track enrollment windows and approvals for each program.",
+        title: "Enrolment Cycles",
+        intro: "Track enrolment windows for each program.",
         steps: [
             "Confirm the program and its current cycle.",
             "Use Create New Cycle to start a cycle, or View to open the program's cycles.",
@@ -43,7 +43,7 @@ const HELP = {
         ],
     },
     "disbursement cycles": {
-        title: "Disbursement cycles",
+        title: "Disbursement Cycles",
         intro: "Review program payment cycles and their approval state.",
         steps: [
             "Confirm the program and cycle identifier.",
@@ -97,6 +97,7 @@ const GUIDE_FOR = {
     "enrolment cycles": "enrolment-overview",
     "enrollment cycles": "enrolment-overview",
     "enrollment cycle": "enrolment-overview",
+    "enrolment cycle": "enrolment-overview",
     "disbursement cycles": "disbursement-overview",
     "disbursement cycle": "disbursement-overview",
     "transfer types": "create-benefit-code",

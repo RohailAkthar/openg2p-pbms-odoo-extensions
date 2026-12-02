@@ -1,88 +1,116 @@
 /** @odoo-module **/
 
-import { Component, useState } from "@odoo/owl";
-import { DomainSelector } from "@web/core/domain_selector/domain_selector";
-// import { Domain, InvalidDomainError } from "@web/core/domain";
-// import { EvaluationError } from "@web/core/py_js/py_builtin";
+import { Component, onWillStart, useState } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 
+// Columns searched by the search box, per target registry (fields of the Odoo registry models, which
+// get_beneficiaries turns into SQL for the registry database).
+const SEARCH_FIELDS = {
+    household: ["functional_record_id", "household_head_name", "community", "hhaddress", "enumerator", "sponsor"],
+    farmer: ["name", "small_area_code", "large_area_code"],
+    student: ["name", "institution_name"],
+};
+
+const PAGE_SIZE = 15;
+
 export class G2PBeneficiariesComponent extends Component {
     static template = "g2p_beneficiaries_info_tpl";
-    static components = {
-        DomainSelector
-    };
     static props = {
         context: { type: Object, optional: true },
         resModel: { type: String, optional: true },
+        "*": true,
     };
 
     setup() {
+        this.orm = useService("orm");
         this.state = useState({
-            title: _t("Beneficiaries"),
             records: [],
             page: 1,
-            pageSize: 3,
+            pageSize: PAGE_SIZE,
             totalCount: 0,
             totalPages: 1,
-            target_registry : this.props.record.data.target_registry,
-            searched: false,  // initially hidden title and pagination
-            domain : "[]",
+            target_registry: this.props.record.data.target_registry,
+            searchInput: "",
+            searchText: "",
+            loading: false,
         });
-        this.orm = useService("orm");
-        console.log(this);
+        // Load the list as soon as the Beneficiaries tab is shown (no Search click needed).
+        onWillStart(() => this._fetchRecords());
     }
 
-    onDomainChange(newDomain) {
-        this.state.domain = newDomain;
-        this.render();
+    get firstIndex() {
+        return this.state.totalCount ? (this.state.page - 1) * this.state.pageSize + 1 : 0;
     }
 
-    getEvaluatedDomain() {
-        return this.state.domain;
+    get lastIndex() {
+        return Math.min(this.state.page * this.state.pageSize, this.state.totalCount);
     }
 
-    searchRegistrants() {
-        this.state.searched = true;  // show title and pagination when search is clicked
-        this.state.page = 1;
-        this.state.pageSize = 20;
-        this._fetchRecords();
+    _buildDomain() {
+        const text = (this.state.searchText || "").trim();
+        const fields = SEARCH_FIELDS[this.state.target_registry] || [];
+        if (!text || !fields.length) {
+            return "[]";
+        }
+        const leaves = fields.map((f) => [f, "ilike", text]);
+        const domain = [...Array(leaves.length - 1).fill("|"), ...leaves];
+        return JSON.stringify(domain); // valid Python literal for safe_eval on the server
     }
 
     async _fetchRecords() {
-        const result = await this.orm.call(
-            'g2p.bgtask.summary.wizard',
-            'get_beneficiaries',
-            [this.props.record.resId , this.state.page, this.state.pageSize, this.getEvaluatedDomain()],
-            {},
-        );
-        if (result.message) {
-            this.state.records = result.message.beneficiaries || [];
-            this.state.totalCount = result.message.total_beneficiary_count || 0;
-        } else if (result.response_body && result.response_body.response_payload) {
-            // v3.1.0 staff-portal API shape:
-            //   response_body.response_payload.beneficiaries
-            //   response_body.pagination_response.number_of_items
-            // (also the shape of Odoo's fallback when the API call failed).
-            const body = result.response_body;
-            const payload = body.response_payload;
-            const pagination = body.pagination_response || {};
-            this.state.records = payload.beneficiaries || [];
-            this.state.totalCount =
-                pagination.number_of_items ??
-                payload.total_beneficiary_count ??
-                payload.beneficiary_count ??
-                0;
-            if (!this.state.records.length) {
-                console.warn("Beneficiary search returned no rows.", result);
+        this.state.loading = true;
+        try {
+            const result = await this.orm.call(
+                "g2p.bgtask.summary.wizard",
+                "get_beneficiaries",
+                [this.props.record.resId, this.state.page, this.state.pageSize, this._buildDomain()],
+                {}
+            );
+            let records = [];
+            let total = 0;
+            if (result && result.message) {
+                records = result.message.beneficiaries || [];
+                total = result.message.total_beneficiary_count || 0;
+            } else if (result && result.response_body && result.response_body.response_payload) {
+                // v3.1.0 staff-portal API shape (also Odoo's fallback shape when the API call failed).
+                const body = result.response_body;
+                const payload = body.response_payload;
+                const pagination = body.pagination_response || {};
+                records = payload.beneficiaries || [];
+                total =
+                    pagination.number_of_items ??
+                    payload.total_beneficiary_count ??
+                    payload.beneficiary_count ??
+                    0;
+            } else if (result) {
+                records = result.records || [];
+                total = result.total_count || 0;
             }
-        } else {
-            console.warn("Unrecognised beneficiary search response", result);
-            this.state.records = result.records || [];
-            this.state.totalCount = result.total_count || 0;
+            this.state.records = records;
+            this.state.totalCount = total;
+            this.state.totalPages = Math.max(1, Math.ceil(total / this.state.pageSize));
+        } finally {
+            this.state.loading = false;
         }
-        this.state.totalPages = Math.ceil(this.state.totalCount / this.state.pageSize) || 1;
+    }
+
+    onSearchInput(ev) {
+        this.state.searchInput = ev.target.value;
+    }
+
+    onSearchKeydown(ev) {
+        if (ev.key === "Enter") {
+            ev.preventDefault();
+            this.onSearch();
+        }
+    }
+
+    async onSearch() {
+        this.state.searchText = this.state.searchInput;
+        this.state.page = 1;
+        await this._fetchRecords();
     }
 
     async nextPage() {
@@ -103,7 +131,6 @@ export class G2PBeneficiariesComponent extends Component {
 export const g2pBeneficiariesWidget = {
     component: G2PBeneficiariesComponent,
     extractProps({ attrs }, dynamicInfo) {
-        console.log(attrs, dynamicInfo)
         return {
             resModel: attrs.model,
             context: dynamicInfo.context,

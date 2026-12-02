@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Settles finished enrolment lists (models/enrolment_auto_approval.py): approve when generation is complete,
+         reject when it failed. The bg-task producer polls every 30 s, so once a minute keeps the UI close behind. -->
+    <record id="ir_cron_nsipa_settle_enrolment_lists" model="ir.cron">
+        <field name="name">NSIPA: settle generated enrolment lists</field>
+        <field name="model_id" ref="g2p_pbms.model_g2p_beneficiary_list"/>
+        <field name="state">code</field>
+        <field name="code">model._nsipa_cron_settle_enrolment_lists()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

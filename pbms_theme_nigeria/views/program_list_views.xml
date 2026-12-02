@@ -63,24 +63,24 @@
         </field>
     </record>
 
-    <!-- Presentation only: search bar entry for the Enrollment cycles list; matches every column shown there. -->
+    <!-- Presentation only: search bar entry for the Enrolment Cycles list; matches every column shown there. -->
     <record id="view_g2p_programs_cycle_search_nsipa" model="ir.ui.view">
         <field name="name">g2p.programs.cycle.search.nsipa</field>
         <field name="model">g2p.program.definition</field>
         <field name="arch" type="xml">
-            <search string="Enrollment cycles">
-                <field name="nsipa_cycle_search" string="Enrollment cycles"/>
+            <search string="Enrolment Cycles">
+                <field name="nsipa_cycle_search" string="Enrolment Cycles"/>
             </search>
         </field>
     </record>
 
-    <!-- Presentation only: search bar entry for the Disbursement cycles list; matches every column shown there. -->
+    <!-- Presentation only: search bar entry for the Disbursement Cycles list; matches every column shown there. -->
     <record id="view_g2p_programs_dcycle_search_nsipa" model="ir.ui.view">
         <field name="name">g2p.programs.dcycle.search.nsipa</field>
         <field name="model">g2p.program.definition</field>
         <field name="arch" type="xml">
-            <search string="Disbursement cycles">
-                <field name="nsipa_dcycle_search" string="Disbursement cycles"/>
+            <search string="Disbursement Cycles">
+                <field name="nsipa_dcycle_search" string="Disbursement Cycles"/>
             </search>
         </field>
     </record>

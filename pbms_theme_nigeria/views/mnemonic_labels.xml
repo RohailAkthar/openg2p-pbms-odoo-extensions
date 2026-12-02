@@ -318,4 +318,20 @@
             </xpath>
         </field>
     </record>
+    <!-- Program-level "Enrolment Cycles" list: no approval for enrolment, so no Current Stage / Current Status
+         columns. The status field stays loaded: it still decides when the "Create New Cycle" button shows.
+         Remove this record to show them again. -->
+    <record id="nsipa_hide_enrolment_program_approval_tree" model="ir.ui.view">
+        <field name="name">nsipa.hide.enrolment.program.approval.tree</field>
+        <field name="model">g2p.program.definition</field>
+        <field name="inherit_id" ref="g2p_pbms.view_g2p_programs_enrolment_cycles_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='latest_ec_stage']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='latest_ec_status']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>

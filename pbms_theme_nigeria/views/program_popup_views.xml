@@ -35,7 +35,7 @@
                     <div class="nsipa_prog_field">
                         <label for="service_providers_required" string="Service Providers required"/>
                         <field name="service_providers_required" nolabel="1" readonly="not context.get('program_form_create')"/>
-                        <div class="nsipa_hint">If checked, the program will require benefits to be collected from specified agency and warehouse. If unchecked, beneficiaries may collect benefits from any agency/warehouse in the country.</div>
+                        <div class="nsipa_hint">Collection policy: assigned agency/warehouse only (checked) or any agency/warehouse (unchecked). Cannot be changed after creation.</div>
                     </div>
                     <div class="nsipa_prog_field">
                         <label for="enrollment_frequency" string="Enrollment Frequency"/>

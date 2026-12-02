@@ -20,6 +20,13 @@
             <xpath expr="//button[@name='action_view_enrollment_cycles']" position="attributes">
                 <attribute name="class">nsipa_open_btn btn btn-link</attribute>
             </xpath>
+            <!-- Program Status rule: only Active programs can start a new cycle (see models/program_status_rules.py). -->
+            <xpath expr="//button[@name='action_open_create_cycle_wizard']" position="before">
+                <field name="program_status" column_invisible="1"/>
+            </xpath>
+            <xpath expr="//button[@name='action_open_create_cycle_wizard']" position="attributes">
+                <attribute name="invisible">program_status != 'ACTIVE' or (latest_enrollment_cycle_id and latest_ec_status not in ('APPROVED', 'REJECTED'))</attribute>
+            </xpath>
         </field>
     </record>
 
@@ -89,7 +96,7 @@
                 <div class="nsipa_page_header">
                     <div class="nsipa_page_header_text">
                         <div class="nsipa_eyebrow">PROGRAM OPERATIONS</div>
-                        <h1 class="nsipa_page_title">Enrollment cycles <span class="nsipa_info_icon">i</span></h1>
+                        <h1 class="nsipa_page_title">Enrolment Cycles <span class="nsipa_info_icon">i</span></h1>
                         <p class="nsipa_page_subtitle"><field name="program_mnemonic" readonly="1" nolabel="1"/></p>
                     </div>
                 </div>
@@ -117,14 +124,19 @@
                 <div class="nsipa_page_header">
                     <div class="nsipa_page_header_text">
                         <div class="nsipa_eyebrow">PROGRAM OPERATIONS</div>
-                        <h1 class="nsipa_page_title" invisible="list_stage == 'disbursement'">Enrollment cycle <span class="nsipa_info_icon">i</span></h1>
-                        <h1 class="nsipa_page_title" invisible="list_stage != 'disbursement'">Disbursement cycle <span class="nsipa_info_icon">i</span></h1>
+                        <h1 class="nsipa_page_title" invisible="list_stage == 'disbursement'">Enrolment Cycle <span class="nsipa_info_icon">i</span></h1>
+                        <h1 class="nsipa_page_title" invisible="list_stage != 'disbursement'">Disbursement Cycle <span class="nsipa_info_icon">i</span></h1>
                         <p class="nsipa_page_subtitle" invisible="not cycle_name">
                             <field name="program_id" readonly="1" nolabel="1" options="{'no_open': True}" invisible="not program_id"/>
                             <span invisible="not program_id"> · </span>
                             <field name="cycle_name" readonly="1" nolabel="1"/>
                         </p>
                     </div>
+                </div>
+                <!-- Enrolment list auto-rejected because generation failed (models/enrolment_auto_approval.py). -->
+                <div class="alert alert-danger nsipa_generation_error" role="alert" invisible="not nsipa_generation_error">
+                    <strong>List generation failed</strong>
+                    <field name="nsipa_generation_error" readonly="1" nolabel="1" class="d-block mt-1" style="white-space: pre-wrap;"/>
                 </div>
             </xpath>
         </field>
@@ -238,7 +250,7 @@
         </field>
     </record>
 
-    <!-- Presentation only: Disbursement cycles page. Flag + search view on the action, card layout on the list
+    <!-- Presentation only: Disbursement Cycles page. Flag + search view on the action, card layout on the list
          (same fields and View / Create New Cycle buttons). -->
     <record id="g2p_pbms.action_g2p_programs_disbursement_cycles" model="ir.actions.act_window">
         <field name="context">{'nsipa_header': 'disbursement_cycles'}</field>
@@ -254,6 +266,13 @@
             </xpath>
             <xpath expr="//button[@name='action_view_disbursement_cycles']" position="attributes">
                 <attribute name="class">nsipa_open_btn btn btn-link</attribute>
+            </xpath>
+            <!-- Program Status rule: only Active programs can start a new cycle (see models/program_status_rules.py). -->
+            <xpath expr="//button[@name='action_open_create_disbursement_cycle_wizard']" position="before">
+                <field name="program_status" column_invisible="1"/>
+            </xpath>
+            <xpath expr="//button[@name='action_open_create_disbursement_cycle_wizard']" position="attributes">
+                <attribute name="invisible">program_status != 'ACTIVE' or (latest_disbursement_cycle_id and latest_dc_status not in ('APPROVED', 'REJECTED'))</attribute>
             </xpath>
         </field>
     </record>
@@ -286,7 +305,7 @@
                 <div class="nsipa_page_header">
                     <div class="nsipa_page_header_text">
                         <div class="nsipa_eyebrow">PROGRAM OPERATIONS</div>
-                        <h1 class="nsipa_page_title">Disbursement cycles <span class="nsipa_info_icon">i</span></h1>
+                        <h1 class="nsipa_page_title">Disbursement Cycles <span class="nsipa_info_icon">i</span></h1>
                         <p class="nsipa_page_subtitle"><field name="program_mnemonic" readonly="1" nolabel="1"/></p>
                     </div>
                 </div>

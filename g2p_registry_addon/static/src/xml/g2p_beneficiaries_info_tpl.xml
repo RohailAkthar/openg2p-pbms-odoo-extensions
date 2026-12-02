@@ -1,114 +1,104 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
+    <!-- Beneficiaries tab: card layout like the Programs list.
+         Row 1: record count + search box; row 2: column titles; row 3: the list; footer: "1-15 of N" + Previous / Next.
+         Loads automatically when the tab opens (beneficiaries_widget.js), 15 per page. -->
     <t t-name="g2p_beneficiaries_info_tpl">
-        <div>
-            <DomainSelector
-                resModel="props.resModel"
-                domain="state.domain"
-                update.bind="onDomainChange"
-                readonly="false"
-                isDebugMode="!!env.debug"
-                className="'o_edit_mode'"
-            />
-        </div>
-        <div class="o_x2m_control_panel d-empty-none mb-4">
-            <button type="button" class="btn btn-secondary" t-on-click="searchRegistrants">
-                <i class="fa fa-search"/>
-            </button>
-        </div>
-        <div class="g2p-beneficiaries" style="font-size: 18px;">
-            <!-- Search input with search and arch buttons -->
-            <t t-if="state.searched">
-                <h3><t t-esc="state.title"/></h3>
-            </t>
-            <table class="table table-bordered" style="width: 150%; font-size: 16px;">
-                <thead>
-                    <tr>
-                        <th><t t-esc="('Link Registry ID')"/></th>
-                        <!-- <th><t t-esc="('Registration Date')"/></th> -->
+        <div class="g2p_beneficiaries_card">
+            <div class="g2p_benef_toolbar">
+                <div class="g2p_benef_count">
+                    <strong t-esc="state.totalCount"/> records
+                </div>
+                <div class="g2p_benef_search">
+                    <input type="text" class="g2p_benef_search_input" placeholder="Search records..."
+                           t-att-value="state.searchInput" t-on-input="onSearchInput" t-on-keydown="onSearchKeydown"/>
+                    <button type="button" class="g2p_benef_btn" t-on-click="onSearch">Search</button>
+                </div>
+            </div>
 
-                        <!-- Conditional columns (household) -->
-                        <t t-if="state.target_registry === 'household'">
-                            <th><t t-esc="('Household ID')"/></th>
-                            <th><t t-esc="('Household Head')"/></th>
-                            <th><t t-esc="('Headship Type')"/></th>
-                            <th><t t-esc="('Household Size')"/></th>
-                            <th><t t-esc="('Region')"/></th>
-                            <th><t t-esc="('District')"/></th>
-                            <th><t t-esc="('Ward')"/></th>
-                            <th><t t-esc="('Contact Number')"/></th>
-                        </t>
-                        <!-- Conditional columns (farmer) -->
-                        <t t-if="state.target_registry === 'farmer'">
-                            <th><t t-esc="('Name')"/></th>
-                            <th><t t-esc="('Land Area')"/></th>
-                            <th><t t-esc="('Cattle Heads')"/></th>
-                            <th><t t-esc="('Poultry Heads')"/></th>
-                            <th><t t-esc="('Annual Income')"/></th>
-                            <th><t t-esc="('Small Area Code')"/></th>
-                            <th><t t-esc="('Large Area Code')"/></th>
-                        </t>
-                        <!-- Conditional columns (student) -->
-                        <t t-if="state.target_registry === 'student'">
-                            <th><t t-esc="('Name')"/></th>
-                            <th><t t-esc="('Gender')"/></th>
-                            <th><t t-esc="('Institution Name')"/></th>
-                            <th><t t-esc="('Date of Birth')"/></th>
-                        </t>
-                    </tr>
-                </thead>
-                <tbody>
-                    <t t-foreach="state.records" t-as="record" t-key="record.id || record.internal_record_id">
+            <div class="g2p_benef_table_wrap">
+                <table class="g2p_benef_table">
+                    <thead>
                         <tr>
-                            <td><t t-esc="record.link_registry_id || record.internal_record_id"/></td>
-                            <!-- <td><t t-esc="record.registration_date"/></td> -->
-
-                            <!-- Conditional cells (household) -->
+                            <!-- Link Registry ID: hidden for household (NSR); still shown for the other registries -->
+                            <th t-if="state.target_registry !== 'household'">Link Registry ID</th>
                             <t t-if="state.target_registry === 'household'">
-                                <td><t t-esc="record.functional_record_id"/></td>
-                                <td><t t-esc="record.household_head_name"/></td>
-                                <td><t t-esc="record.headship_type"/></td>
-                                <td><t t-esc="record.size_total"/></td>
-                                <td><t t-esc="record.region"/></td>
-                                <td><t t-esc="record.district"/></td>
-                                <td><t t-esc="record.ward"/></td>
-                                <td><t t-esc="record.contact_number"/></td>
+                                <th>Household ID</th>
+                                <th>Household Head</th>
+                                <th>Community</th>
+                                <th>Address</th>
+                                <th>Survey Sponsor</th>
+                                <th>Enumerator</th>
                             </t>
-                            <!-- Conditional cells (farmer) -->
                             <t t-if="state.target_registry === 'farmer'">
-                                <td><t t-esc="record.name"/></td>
-                                <td><t t-esc="record.land_area"/></td>
-                                <td><t t-esc="record.no_of_cattle_heads"/></td>
-                                <td><t t-esc="record.no_of_poultry_heads"/></td>
-                                <td><t t-esc="record.annual_income"/></td>
-                                <td><t t-esc="record.small_area_code"/></td>
-                                <td><t t-esc="record.large_area_code"/></td>
+                                <th>Name</th>
+                                <th>Land Area</th>
+                                <th>Cattle Heads</th>
+                                <th>Poultry Heads</th>
+                                <th>Annual Income</th>
+                                <th>Small Area Code</th>
+                                <th>Large Area Code</th>
                             </t>
-                            <!-- Conditional cells (student) -->
                             <t t-if="state.target_registry === 'student'">
-                                <td><t t-esc="record.name"/></td>
-                                <td><t t-esc="record.gender"/></td>
-                                <td><t t-esc="record.institution_name"/></td>
-                                <td><t t-esc="record.date_of_birth"/></td>
+                                <th>Name</th>
+                                <th>Gender</th>
+                                <th>Institution Name</th>
+                                <th>Date of Birth</th>
                             </t>
                         </tr>
-                    </t>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="state.records" t-as="record" t-key="record.id || record.internal_record_id || record_index">
+                            <tr>
+                                <td t-if="state.target_registry !== 'household'"><t t-esc="record.link_registry_id || record.internal_record_id"/></td>
+                                <t t-if="state.target_registry === 'household'">
+                                    <td t-att-title="record.functional_record_id"><t t-esc="record.functional_record_id"/></td>
+                                    <td t-att-title="record.household_head_name"><t t-esc="record.household_head_name"/></td>
+                                    <td t-att-title="record.community"><t t-esc="record.community"/></td>
+                                    <td t-att-title="record.hhaddress"><t t-esc="record.hhaddress"/></td>
+                                    <td t-att-title="record.survey_sponsor"><t t-esc="record.survey_sponsor"/></td>
+                                    <td t-att-title="record.enumerator"><t t-esc="record.enumerator"/></td>
+                                </t>
+                                <t t-if="state.target_registry === 'farmer'">
+                                    <td><t t-esc="record.name"/></td>
+                                    <td><t t-esc="record.land_area"/></td>
+                                    <td><t t-esc="record.no_of_cattle_heads"/></td>
+                                    <td><t t-esc="record.no_of_poultry_heads"/></td>
+                                    <td><t t-esc="record.annual_income"/></td>
+                                    <td><t t-esc="record.small_area_code"/></td>
+                                    <td><t t-esc="record.large_area_code"/></td>
+                                </t>
+                                <t t-if="state.target_registry === 'student'">
+                                    <td><t t-esc="record.name"/></td>
+                                    <td><t t-esc="record.gender"/></td>
+                                    <td><t t-esc="record.institution_name"/></td>
+                                    <td><t t-esc="record.date_of_birth"/></td>
+                                </t>
+                            </tr>
+                        </t>
+                        <tr t-if="!state.records.length" class="g2p_benef_empty">
+                            <td colspan="10">
+                                <t t-if="state.loading">Loading beneficiaries...</t>
+                                <t t-elif="state.searchText">No beneficiaries match your search.</t>
+                                <t t-else="">No beneficiaries in this list.</t>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-                <t t-if="state.searched">
-                    <div class="o_beneficiary_pager">
-                        <button type="button" class="btn btn-secondary" t-on-click="prevPage" t-att-disabled="state.page &lt;= 1">
-                            <i class="fa fa-chevron-left"/>
-                        </button>
-                        <span>
-                            <t t-esc="state.page"/> / <t t-esc="state.totalPages"/>
-                        </span>
-                        <button type="button" class="btn btn-secondary" t-on-click="nextPage" t-att-disabled="state.page &gt;= state.totalPages">
-                            <i class="fa fa-chevron-right"/>
-                        </button>
-                    </div>
-                </t>
+            <div class="g2p_benef_pager">
+                <div class="g2p_benef_pager_counter">
+                    <t t-esc="firstIndex"/>-<t t-esc="lastIndex"/> of <t t-esc="state.totalCount"/>
+                    <span class="g2p_benef_pages"> · Page <t t-esc="state.page"/> of <t t-esc="state.totalPages"/></span>
+                </div>
+                <div class="g2p_benef_pager_buttons">
+                    <button type="button" class="g2p_benef_btn" t-on-click="prevPage"
+                            t-att-disabled="state.loading || state.page &lt;= 1">Previous</button>
+                    <button type="button" class="g2p_benef_btn" t-on-click="nextPage"
+                            t-att-disabled="state.loading || state.page &gt;= state.totalPages">Next</button>
+                </div>
+            </div>
         </div>
     </t>
 </templates>

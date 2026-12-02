@@ -16,14 +16,14 @@
             </div>
         </xpath>
     </t>
-    <!-- Presentation only: page header for the Enrollment cycles list (program list -> cycles). -->
+    <!-- Presentation only: page header for the Enrolment Cycles list (program list -> cycles). -->
     <t t-name="pbms_theme_nigeria.EnrollmentCyclesListView" t-inherit="web.ListView" t-inherit-mode="extension">
         <xpath expr="//Layout" position="before">
             <div t-if="props.resModel == 'g2p.program.definition' and props.context.nsipa_header == 'enrollment_cycles'" class="nsipa_page_header nsipa_programs_header">
                 <div class="nsipa_page_header_text">
                     <div class="nsipa_eyebrow">PROGRAM OPERATIONS</div>
-                    <h1 class="nsipa_page_title">Enrollment cycles <span class="nsipa_info_icon">i</span></h1>
-                    <p class="nsipa_page_subtitle">Track enrollment windows and approvals.</p>
+                    <h1 class="nsipa_page_title">Enrolment Cycles <span class="nsipa_info_icon">i</span></h1>
+                    <p class="nsipa_page_subtitle">Track enrolment windows for each program.</p>
                 </div>
                 <div class="nsipa_header_actions">
                     <button type="button" class="nsipa_refresh_btn" t-on-click="onNsipaRefresh">↻ Refresh</button>
@@ -38,8 +38,8 @@
             <div t-if="props.resModel == 'g2p.enrollment.cycle'" class="nsipa_page_header nsipa_programs_header">
                 <div class="nsipa_page_header_text">
                     <div class="nsipa_eyebrow">PROGRAM OPERATIONS</div>
-                    <h1 class="nsipa_page_title">Enrollment cycles <span class="nsipa_info_icon">i</span></h1>
-                    <p class="nsipa_page_subtitle">Track enrollment windows and approvals.</p>
+                    <h1 class="nsipa_page_title">Enrolment Cycles <span class="nsipa_info_icon">i</span></h1>
+                    <p class="nsipa_page_subtitle">Track enrolment windows for each program.</p>
                 </div>
                 <div class="nsipa_header_actions">
                     <button type="button" class="nsipa_refresh_btn" t-on-click="onNsipaRefresh">↻ Refresh</button>
@@ -93,13 +93,13 @@
             </div>
         </xpath>
     </t>
-    <!-- Presentation only: page header for the Disbursement cycles list (program list -> cycles). -->
+    <!-- Presentation only: page header for the Disbursement Cycles list (program list -> cycles). -->
     <t t-name="pbms_theme_nigeria.DisbursementCyclesListView" t-inherit="web.ListView" t-inherit-mode="extension">
         <xpath expr="//Layout" position="before">
             <div t-if="props.resModel == 'g2p.program.definition' and props.context.nsipa_header == 'disbursement_cycles'" class="nsipa_page_header nsipa_programs_header">
                 <div class="nsipa_page_header_text">
                     <div class="nsipa_eyebrow">PROGRAM OPERATIONS</div>
-                    <h1 class="nsipa_page_title">Disbursement cycles <span class="nsipa_info_icon">i</span></h1>
+                    <h1 class="nsipa_page_title">Disbursement Cycles <span class="nsipa_info_icon">i</span></h1>
                     <p class="nsipa_page_subtitle">Monitor program disbursement cycles.</p>
                 </div>
                 <div class="nsipa_header_actions">
@@ -115,7 +115,7 @@
             <div t-if="props.resModel == 'g2p.disbursement.cycle'" class="nsipa_page_header nsipa_programs_header">
                 <div class="nsipa_page_header_text">
                     <div class="nsipa_eyebrow">PROGRAM OPERATIONS</div>
-                    <h1 class="nsipa_page_title">Disbursement cycles <span class="nsipa_info_icon">i</span></h1>
+                    <h1 class="nsipa_page_title">Disbursement Cycles <span class="nsipa_info_icon">i</span></h1>
                     <p class="nsipa_page_subtitle">Monitor program disbursement cycles.</p>
                 </div>
                 <div class="nsipa_header_actions">

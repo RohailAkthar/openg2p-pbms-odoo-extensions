@@ -45,14 +45,14 @@ class G2PProgramDefinition(models.Model):
             ("program_status", "in", matching_keys("program_status")),
         ]
 
-    # Search-only helpers for the Enrollment / Disbursement cycles lists: one entry that looks in every column
+    # Search-only helpers for the Enrollment / Disbursement Cycles lists: one entry that looks in every column
     # shown there. The "latest cycle" columns are computed (not searchable), so the cycles themselves are
     # searched and a program matches when its LATEST cycle matches (or its own name / frequency does).
     nsipa_cycle_search = fields.Char(
-        string="Enrollment cycles", compute="_compute_nsipa_search", search="_search_nsipa_cycle_search"
+        string="Enrolment Cycles", compute="_compute_nsipa_search", search="_search_nsipa_cycle_search"
     )
     nsipa_dcycle_search = fields.Char(
-        string="Disbursement cycles", compute="_compute_nsipa_search", search="_search_nsipa_dcycle_search"
+        string="Disbursement Cycles", compute="_compute_nsipa_search", search="_search_nsipa_dcycle_search"
     )
 
     def _search_nsipa_cycle_search(self, operator, value):

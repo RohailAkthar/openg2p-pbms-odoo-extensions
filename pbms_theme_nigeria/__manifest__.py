@@ -16,6 +16,7 @@
     "data": [
         "data/website_branding.xml",
         "data/benefit_codes.xml",
+        "data/enrolment_settle_cron.xml",
         "views/webclient_templates.xml",
         "templates/login_templates.xml",
         "views/program_list_views.xml",
