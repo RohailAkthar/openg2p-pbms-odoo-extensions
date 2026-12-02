@@ -132,6 +132,23 @@
                             <field name="cycle_name" readonly="1" nolabel="1"/>
                         </p>
                     </div>
+                    <!-- Download of the approved disbursement list (models/beneficiary_export.py): only once every
+                         approval stage is done. -->
+                    <div class="nsipa_header_actions nsipa_export_actions" invisible="list_stage != 'disbursement' or current_approval_status != 'APPROVED'">
+                        <field name="nsipa_export_state" invisible="1"/>
+                        <button name="action_download_approved_beneficiaries" type="object" invisible="nsipa_export_state != 'done'"
+                                string="Download Beneficiaries" icon="fa-download" class="nsipa_new_btn"/>
+                        <button name="action_prepare_beneficiary_download" type="object" invisible="nsipa_export_state not in ('none', 'failed', False)"
+                                string="Prepare Download" icon="fa-file-excel-o" class="nsipa_new_btn"/>
+                        <button name="action_refresh_beneficiary_download" type="object" invisible="nsipa_export_state not in ('queued', 'running')"
+                                string="Preparing download… Refresh" icon="fa-refresh" class="nsipa_refresh_btn"/>
+                        <div class="nsipa_export_note" invisible="nsipa_export_state not in ('queued', 'running', 'done')">
+                            <field name="nsipa_export_progress" readonly="1" nolabel="1"/>
+                        </div>
+                        <div class="nsipa_export_note text-danger" invisible="nsipa_export_state != 'failed'">
+                            Previous attempt failed: <field name="nsipa_export_error" readonly="1" nolabel="1"/>
+                        </div>
+                    </div>
                 </div>
                 <!-- Enrolment list auto-rejected because generation failed (models/enrolment_auto_approval.py). -->
                 <div class="alert alert-danger nsipa_generation_error" role="alert" invisible="not nsipa_generation_error">

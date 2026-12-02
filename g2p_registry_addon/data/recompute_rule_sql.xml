@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Runs on every install/upgrade: rebuild the stored SQL of existing rules with correct literals
+         (models/rule_sql.py). Rules saved with an "in" condition or a quote had invalid SQL before. -->
+    <function model="g2p.eligibility.rule.definition" name="_nsipa_recompute_rule_sql"/>
+    <function model="g2p.entitlement.rule.definition" name="_nsipa_recompute_rule_sql"/>
+    <function model="g2p.priority.rule.definition" name="_nsipa_recompute_rule_sql"/>
+</odoo>

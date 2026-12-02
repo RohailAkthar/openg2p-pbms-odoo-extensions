@@ -16,6 +16,7 @@
         "views/registry/household_registry_view.xml",
         "views/bgtask/bgtask_view.xml",
         "views/menu.xml",
+        "data/recompute_rule_sql.xml",
     ],
     "assets": {
         "web.assets_backend": [

@@ -5,10 +5,10 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 
-// Columns searched by the search box, per target registry (fields of the Odoo registry models, which
+// Columns searched by the search box, per target registry (household: head of household name only) (fields of the Odoo registry models, which
 // get_beneficiaries turns into SQL for the registry database).
 const SEARCH_FIELDS = {
-    household: ["functional_record_id", "household_head_name", "community", "hhaddress", "enumerator", "sponsor"],
+    household: ["household_head_name"],
     farmer: ["name", "small_area_code", "large_area_code"],
     student: ["name", "institution_name"],
 };
@@ -116,6 +116,20 @@ export class G2PBeneficiariesComponent extends Component {
     async nextPage() {
         if (this.state.page < this.state.totalPages) {
             this.state.page++;
+            await this._fetchRecords();
+        }
+    }
+
+    async firstPage() {
+        if (this.state.page !== 1) {
+            this.state.page = 1;
+            await this._fetchRecords();
+        }
+    }
+
+    async lastPage() {
+        if (this.state.page !== this.state.totalPages) {
+            this.state.page = this.state.totalPages;
             await this._fetchRecords();
         }
     }

@@ -10,7 +10,7 @@
                     <strong t-esc="state.totalCount"/> records
                 </div>
                 <div class="g2p_benef_search">
-                    <input type="text" class="g2p_benef_search_input" placeholder="Search records..."
+                    <input type="text" class="g2p_benef_search_input" t-att-placeholder="state.target_registry === 'household' ? 'Search by household head name...' : 'Search records...'"
                            t-att-value="state.searchInput" t-on-input="onSearchInput" t-on-keydown="onSearchKeydown"/>
                     <button type="button" class="g2p_benef_btn" t-on-click="onSearch">Search</button>
                 </div>
@@ -93,10 +93,14 @@
                     <span class="g2p_benef_pages"> · Page <t t-esc="state.page"/> of <t t-esc="state.totalPages"/></span>
                 </div>
                 <div class="g2p_benef_pager_buttons">
+                    <button type="button" class="g2p_benef_btn" t-on-click="firstPage"
+                            t-att-disabled="state.loading || state.page &lt;= 1">First</button>
                     <button type="button" class="g2p_benef_btn" t-on-click="prevPage"
                             t-att-disabled="state.loading || state.page &lt;= 1">Previous</button>
                     <button type="button" class="g2p_benef_btn" t-on-click="nextPage"
                             t-att-disabled="state.loading || state.page &gt;= state.totalPages">Next</button>
+                    <button type="button" class="g2p_benef_btn" t-on-click="lastPage"
+                            t-att-disabled="state.loading || state.page &gt;= state.totalPages">Last</button>
                 </div>
             </div>
         </div>

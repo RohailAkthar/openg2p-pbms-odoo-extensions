@@ -1094,3 +1094,24 @@ $p-primary: #2e6b4a;
         }
     }
 }
+
+// Cycle header: Prepare / Download beneficiaries (models/beneficiary_export.py) with its status line below.
+.nsipa_export_actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    .nsipa_export_note {
+        max-width: 340px;
+        font-size: 13px;
+        color: #5f6b64;
+        text-align: right;
+        .o_field_widget {
+            display: inline;
+            width: auto;
+        }
+    }
+    .nsipa_export_note.text-danger {
+        color: #b3261e;
+    }
+}

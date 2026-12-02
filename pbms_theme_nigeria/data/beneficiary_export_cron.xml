@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Builds the Excel download of approved disbursement lists in the background (models/beneficiary_export.py).
+         Started immediately when a download is requested or a list gets its final approval; the interval is only
+         a safety net. -->
+    <record id="ir_cron_nsipa_beneficiary_export" model="ir.cron">
+        <field name="name">NSIPA: prepare approved beneficiary downloads</field>
+        <field name="model_id" ref="g2p_pbms.model_g2p_beneficiary_list"/>
+        <field name="state">code</field>
+        <field name="code">model._nsipa_cron_build_exports()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>
