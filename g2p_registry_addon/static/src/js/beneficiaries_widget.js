@@ -120,20 +120,6 @@ export class G2PBeneficiariesComponent extends Component {
         }
     }
 
-    async firstPage() {
-        if (this.state.page !== 1) {
-            this.state.page = 1;
-            await this._fetchRecords();
-        }
-    }
-
-    async lastPage() {
-        if (this.state.page !== this.state.totalPages) {
-            this.state.page = this.state.totalPages;
-            await this._fetchRecords();
-        }
-    }
-
     async prevPage() {
         if (this.state.page > 1) {
             this.state.page--;

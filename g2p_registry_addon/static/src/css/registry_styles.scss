@@ -1,5 +1,13 @@
+// Beneficiaries tab container (views/bgtask/bgtask_view.xml): full width of the tab.
+.g2p_benef_full {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+}
 .o_widget.o_widget_g2p_beneficiaries_widget {
+    display: block;
     width: 100% !important;
+    max-width: none !important;
     box-sizing: border-box;
 }
 
@@ -23,6 +31,7 @@ $g2p-b-head: #55615a;
 
     .g2p_benef_toolbar {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
@@ -88,6 +97,7 @@ $g2p-b-head: #55615a;
     }
     .g2p_benef_table {
         width: 100%;
+        min-width: 900px; // below this the wrapper scrolls sideways instead of squeezing the columns
         table-layout: fixed;
         border-collapse: collapse;
         margin: 0;
@@ -128,17 +138,20 @@ $g2p-b-head: #55615a;
 
     .g2p_benef_pager {
         display: flex;
+        gap: 16px;
         align-items: center;
         justify-content: space-between;
         min-height: 76px;
         padding: 14px 28px;
     }
     .g2p_benef_pager_counter {
+        white-space: nowrap;
         font-size: 14px;
         color: $g2p-b-muted;
     }
     .g2p_benef_pager_buttons {
         display: flex;
+        flex-shrink: 0;
         gap: 12px;
     }
 }

@@ -5,16 +5,17 @@
     <field name="inherit_id" ref="g2p_pbms.view_g2p_eligibility_summary_wizard_form"/>
     <field name="arch" type="xml">
       <xpath expr="//page[.//field[@name='target_registry']]/group" position="after">
-        <!-- Only one beneficiary_search field is shown based on registry type -->
-        <group name="beneficiary_search_household" invisible="target_registry != 'household'">
+        <!-- Only one beneficiary table is shown, based on registry type. A plain full-width div, not a <group>:
+             a group puts the widget in one narrow label/value cell. -->
+        <div name="beneficiary_search_household" class="g2p_benef_full" invisible="target_registry != 'household'">
           <widget name="g2p_beneficiaries_widget" model="g2p.household.registry" id="household_beneficiary_search_widget"/>
-        </group>
-        <group name="beneficiary_search_farmer" invisible="target_registry != 'farmer'">
+        </div>
+        <div name="beneficiary_search_farmer" class="g2p_benef_full" invisible="target_registry != 'farmer'">
           <widget name="g2p_beneficiaries_widget" model="g2p.farmer.registry" id="farmer_beneficiary_search_widget"/>
-        </group>
-        <group name="beneficiary_search_student" invisible="target_registry != 'student'">
+        </div>
+        <div name="beneficiary_search_student" class="g2p_benef_full" invisible="target_registry != 'student'">
           <widget name="g2p_beneficiaries_widget" model="g2p.student.registry" id="student_beneficiary_search_widget"/>
-        </group>
+        </div>
       </xpath>
     </field>
   </record>
