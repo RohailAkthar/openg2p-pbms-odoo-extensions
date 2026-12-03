@@ -859,7 +859,7 @@ $p-primary: #2e6b4a;
                 }
             }
             // Odoo pads short lists with empty striped filler rows: hide them.
-            tbody > tr:not(.o_data_row):not(.o_field_x2many_list_row_add):not(.o_group_header) {
+            tbody > tr:not(.o_data_row):not(.o_field_x2many_list_row_add):not(:has(.o_field_x2many_list_row_add)):not(.o_group_header) {
                 display: none;
             }
             .o_field_x2many_list_row_add {

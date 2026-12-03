@@ -209,7 +209,8 @@ select.o_input {
             }
         }
         // Odoo's empty striped filler rows.
-        .o_list_table:has(tbody .o_data_row) tbody > tr:not(.o_data_row):not(.o_group_header):not(.o_field_x2many_list_row_add) {
+        // The "Add a line" row carries o_field_x2many_list_row_add on its <td>, not the <tr>: keep it visible.
+        .o_list_table:has(tbody .o_data_row) tbody > tr:not(.o_data_row):not(.o_group_header):not(.o_field_x2many_list_row_add):not(:has(.o_field_x2many_list_row_add)) {
             display: none;
         }
     }
