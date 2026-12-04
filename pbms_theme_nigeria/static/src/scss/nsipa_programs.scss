@@ -312,6 +312,19 @@ $p-primary: #2e6b4a;
     }
 }
 
+// Enrolment cycle list (no enrolment approval): Current Stage / Approval Status / Acted At are hidden,
+// so the remaining columns share their width instead of leaving the header short of the card.
+@media (min-width: 768px) {
+    .nsipa_programs_list.nsipa_cycle_records_list .o_list_renderer .o_list_table:not(:has(thead th[data-name="current_stage_display"])) {
+        th[data-name="cycle_name"] { width: 18% !important; }
+        th[data-name="creation_date"] { width: 24% !important; }
+        th[data-name="number_of_lists_display"] { width: 20% !important; }
+        th[data-name="current_beneficiary_count"] { width: 22% !important; }
+        thead th:last-child:not([data-name]),
+        thead th.o_list_button { width: 16% !important; }
+    }
+}
+
 // Program cycle list (form reached from the Enrollment cycles list). Presentation only.
 .nsipa_cycles_form {
     .o_form_sheet_bg {

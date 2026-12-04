@@ -35,14 +35,14 @@ class TestAnalyticsPage(HttpCase):
         action = self.env.ref("pbms_analytics.action_pbms_analytics")
         return f"/web#action={action.id}"
 
-    def test_super_admin_sees_dashboard(self):
-        group = self.env.ref("g2p_pbms.group_program_super_administration")
+    def test_system_admin_sees_dashboard(self):
+        group = self.env.ref("pbms_rbac_nigeria.group_system_administration")
         self.env.ref("base.user_admin").groups_id = [(4, group.id)]
         self.browser_js(self._url(), CHECK_RENDERED, login="admin", timeout=60)
 
-    def test_menu_limited_to_super_admin(self):
+    def test_menu_limited_to_system_admin(self):
         menu = self.env.ref("pbms_analytics.menu_pbms_analytics")
-        self.assertEqual(menu.groups_id, self.env.ref("g2p_pbms.group_program_super_administration"))
+        self.assertEqual(menu.groups_id, self.env.ref("pbms_rbac_nigeria.group_system_administration"))
 
     def test_other_user_sees_no_dashboard(self):
         user = self.env["res.users"].create({

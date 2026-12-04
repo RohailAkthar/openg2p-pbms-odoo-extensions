@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- WORKSPACE menus per persona. Upgrading g2p_pbms also upgrades this module, so these
+         changes are applied again after g2p_pbms resets its menus. -->
+
+    <!-- Program Manager does not approve lists, so no Approvals queue. -->
+    <record id="g2p_pbms.menu_g2p_approval_queue" model="ir.ui.menu">
+        <field name="groups_id" eval="[(3, ref('g2p_pbms.group_program_super_administration'))]"/>
+    </record>
+
+    <!-- System Administration views the cycles (read-only through its access rights). -->
+    <record id="g2p_pbms.menu_g2p_enrollment_cycles" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('group_system_administration'))]"/>
+    </record>
+    <record id="g2p_pbms.menu_g2p_disbursement_cycles" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('group_system_administration'))]"/>
+    </record>
+
+    <!-- Create buttons only for users allowed to create; read-only users no longer see buttons
+         that would end in an access error. The groups are the ones the access rights require. -->
+    <record id="view_programs_enrolment_cycles_tree_rbac" model="ir.ui.view">
+        <field name="name">g2p.programs.enrolment.cycles.tree.rbac</field>
+        <field name="model">g2p.program.definition</field>
+        <field name="inherit_id" ref="g2p_pbms.view_g2p_programs_enrolment_cycles_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_create_cycle_wizard']" position="attributes">
+                <attribute name="groups">g2p_pbms.group_enrolment_operation,g2p_pbms.group_program_administration,g2p_pbms.group_program_super_administration</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_programs_disbursement_cycles_tree_rbac" model="ir.ui.view">
+        <field name="name">g2p.programs.disbursement.cycles.tree.rbac</field>
+        <field name="model">g2p.program.definition</field>
+        <field name="inherit_id" ref="g2p_pbms.view_g2p_programs_disbursement_cycles_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_create_disbursement_cycle_wizard']" position="attributes">
+                <attribute name="groups">g2p_pbms.group_disbursement_operation,g2p_pbms.group_program_administration,g2p_pbms.group_program_super_administration</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_bgtask_summary_form_rbac" model="ir.ui.view">
+        <field name="name">g2p.bgtask.summary.form.rbac</field>
+        <field name="model">g2p.bgtask.summary.wizard</field>
+        <field name="inherit_id" ref="g2p_pbms.view_g2p_eligibility_summary_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//button[@name='action_create_new_version'])[1]" position="attributes">
+                <attribute name="groups">g2p_pbms.group_beneficiary_list_editor</attribute>
+            </xpath>
+            <xpath expr="(//button[@name='action_create_new_version'])[2]" position="attributes">
+                <attribute name="groups">g2p_pbms.group_beneficiary_list_editor</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

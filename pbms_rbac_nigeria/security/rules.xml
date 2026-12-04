@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- System Administration reads every program. Without this, the per-program rule of
+         g2p_pbms_program_access (when installed), which applies to Audit Operation, would show
+         only programs whose mnemonic matches one of the user's groups. Group rules add up, so
+         this read-only rule widens reading only; writing stays denied by the access rights. -->
+    <record id="rule_program_system_admin_read" model="ir.rule">
+        <field name="name">Program: System Administration reads all</field>
+        <field name="model_id" ref="g2p_pbms.model_g2p_program_definition"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+        <field name="groups" eval="[(4, ref('group_system_administration'))]"/>
+    </record>
+</odoo>

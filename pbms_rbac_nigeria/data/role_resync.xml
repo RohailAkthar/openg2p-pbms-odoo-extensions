@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- On every install/update: take approval and Odoo admin rights off users whose roles no
+         longer grant them (see res.users._pbms_rbac_resync_roles). -->
+    <function model="res.users" name="_pbms_rbac_resync_roles"/>
+</odoo>

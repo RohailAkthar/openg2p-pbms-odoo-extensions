@@ -15,8 +15,8 @@ const C = {
     empty: "#f3f4f0",
     text: "#1f2a24",
 };
-// Only Program Super Administration may see this page (the menu is limited to the same group).
-const ACCESS_GROUP = "g2p_pbms.group_program_super_administration";
+// Only System Administration may see this page (the menu is limited to the same group).
+const ACCESS_GROUP = "pbms_rbac_nigeria.group_system_administration";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const fmtInt = (v) => Math.round(+v || 0).toLocaleString("en-US");

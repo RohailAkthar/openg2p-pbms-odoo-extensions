@@ -4,7 +4,7 @@
         <div class="pba">
             <div t-if="!state.allowed" class="pba_inner">
                 <h1>Analytics</h1>
-                <p class="pba_msg">This page is available to Program Super Administration only.</p>
+                <p class="pba_msg">This page is available to System Administration only.</p>
             </div>
             <div t-else="" class="pba_inner">
                 <header class="pba_head">

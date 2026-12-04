@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- "Create New Cycle" on a program's cycle list: the NSIPA page-header button and the core
+         PBMS list button show only to roles allowed to create cycles (see cycle_buttons.js). -->
+    <t t-inherit="web.ListView" t-inherit-mode="extension">
+        <xpath expr="//button[contains(@class, 'nsipa_new_btn')][@t-on-click='load_enrollment_cycle_wizard']" position="attributes">
+            <attribute name="t-if">permissions.canCreateEnrollmentCycle</attribute>
+        </xpath>
+        <xpath expr="//button[contains(@class, 'nsipa_new_btn')][@t-on-click='load_disbursement_cycle_wizard']" position="attributes">
+            <attribute name="t-if">permissions.canCreateDisbursementCycle</attribute>
+        </xpath>
+    </t>
+    <t t-inherit="web.ListView.Buttons" t-inherit-mode="extension">
+        <xpath expr="//button[contains(@class, 'o_list_button_add_enrollment_cycle')]" position="attributes">
+            <attribute name="t-if">model.root.resModel == 'g2p.enrollment.cycle' and permissions.canCreateEnrollmentCycle</attribute>
+        </xpath>
+        <xpath expr="//button[contains(@class, 'o_list_button_add_disbursement_cycle')]" position="attributes">
+            <attribute name="t-if">model.root.resModel == 'g2p.disbursement.cycle' and permissions.canCreateDisbursementCycle</attribute>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,21 @@
+// The theme gives each list column a fixed share of the width, counting the button columns.
+// Read-only roles (e.g. System Administration) don't get some of those columns, which left the
+// header short of the card. When the column is absent, the remaining columns share its width.
+@media (min-width: 768px) {
+    // Programs list without the "Edit →" column (users without program edit rights).
+    .nsipa_programs_list .o_list_renderer .o_list_table:has(thead th[data-name="program_status"]:last-child) {
+        th[data-name="program_mnemonic"] { width: 30% !important; }
+        th[data-name="description"] { width: 38% !important; }
+        th[data-name="target_registry"] { width: 16% !important; }
+        th[data-name="program_status"] { width: 16% !important; }
+    }
+    // Enrolment Cycles list with only the "View" column (no "Create New Cycle" column).
+    .nsipa_programs_list.nsipa_enrollment_cycles_list .o_list_renderer .o_list_table:has(thead th[data-name="latest_ec_creation_date"] + th:last-child) {
+        th[data-name="program_mnemonic"] { width: 24% !important; }
+        th[data-name="latest_ec_cycle_name"] { width: 15% !important; }
+        th[data-name="latest_ec_version"] { width: 12% !important; }
+        th[data-name="enrollment_frequency"] { width: 15% !important; }
+        th[data-name="latest_ec_creation_date"] { width: 16% !important; }
+        thead th:last-child { width: 18% !important; }
+    }
+}

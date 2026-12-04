@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
-    <!-- ADMINISTRATION section of the sidebar (below WORKSPACE). Only rendered for PBMS super
-         administrators; see admin_sidebar.js. -->
+    <!-- ADMINISTRATION section of the sidebar (below WORKSPACE). Only rendered for System
+         Administration; see admin_sidebar.js. -->
     <t t-name="pbms_rbac_nigeria.NavBar" t-inherit="web.NavBar" t-inherit-mode="extension">
         <xpath expr="//nav" position="inside">
             <div class="nsipa_admin d-none d-md-block" t-if="nsipaAdminLinks.length">

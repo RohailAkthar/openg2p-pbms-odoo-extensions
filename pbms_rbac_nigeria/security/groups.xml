@@ -1,14 +1,32 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <!-- Program Super Administration (OpenG2P PBMS) also grants Odoo administrator rights
-         ("Settings", which includes "Access Rights"), so the ADMINISTRATION pages it unlocks
-         (User Access Settings, Developer Apps, General Settings) actually open. -->
-    <record id="g2p_pbms.group_program_super_administration" model="res.groups">
-        <field name="implied_ids" eval="[(4, ref('base.group_system'))]"/>
+    <!-- Three NSIPA personas:
+         * System Administration (new): views Programs, Enrolment Cycles and Disbursement Cycles
+           read-only, and runs the ADMINISTRATION section (User Access Settings, Developer Apps,
+           General Settings) and Analytics. Implies Odoo "Settings" rights, which those pages need,
+           and Audit Operation for the read-only PBMS access.
+         * Program Manager (the OpenG2P "Program Super Administration" role, relabelled; its xmlid
+           is unchanged so program creation, which checks that group, keeps working): creates and
+           edits programs, enrolment and disbursement. No Odoo admin rights and no approval rights.
+         * Finance officer: Disbursement Stage 1 (unchanged OpenG2P role), approves disbursement lists.
+         Removing an implication here does not take the group off users who already hold it:
+         see res.users._pbms_rbac_resync_roles, run after this file and whenever roles change. -->
+    <record id="group_system_administration" model="res.groups">
+        <field name="name">System Administration</field>
+        <field name="category_id" ref="g2p_pbms.g2p_pbms"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_system')), (4, ref('g2p_pbms.group_audit_operation'))]"/>
+        <!-- The built-in administrator keeps the ADMINISTRATION section. -->
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
     </record>
 
-    <!-- The built-in administrator keeps the ADMINISTRATION section. -->
+    <!-- g2p_pbms rewrites this group's implied groups on each of its upgrades; upgrading g2p_pbms
+         also upgrades this module, so these removals are applied again afterwards. -->
     <record id="g2p_pbms.group_program_super_administration" model="res.groups">
-        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+        <field name="name">Program Manager</field>
+        <field name="implied_ids" eval="[
+            (3, ref('base.group_system')),
+            (3, ref('g2p_pbms.group_enrolment_approver')),
+            (3, ref('g2p_pbms.group_disbursement_approver')),
+        ]"/>
     </record>
 </odoo>

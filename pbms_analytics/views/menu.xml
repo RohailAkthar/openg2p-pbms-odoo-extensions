@@ -2,7 +2,7 @@
 <odoo>
     <!-- Analytics dashboard: client action rendered by static/src/js/analytics.js.
          Client actions cannot carry groups in Odoo 17, so access is limited by the menu below
-         and by the page itself, which checks for Program Super Administration before showing anything. -->
+         and by the page itself, which checks for System Administration before showing anything. -->
     <record id="action_pbms_analytics" model="ir.actions.client">
         <field name="name">Analytics</field>
         <field name="tag">pbms_analytics</field>
@@ -13,6 +13,9 @@
               name="Analytics"
               parent="g2p_pbms.menu_g2p_root"
               action="action_pbms_analytics"
-              sequence="20"
-              groups="g2p_pbms.group_program_super_administration"/>
+              sequence="20"/>
+    <!-- Set (not add) the menu's groups, so no earlier group stays on it after an upgrade. -->
+    <record id="menu_pbms_analytics" model="ir.ui.menu">
+        <field name="groups_id" eval="[(6, 0, [ref('pbms_rbac_nigeria.group_system_administration')])]"/>
+    </record>
 </odoo>

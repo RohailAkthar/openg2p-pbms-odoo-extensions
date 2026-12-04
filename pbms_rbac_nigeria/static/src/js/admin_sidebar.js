@@ -4,9 +4,9 @@ import {patch} from "@web/core/utils/patch";
 import {onWillStart} from "@odoo/owl";
 import {nsipaMenusByXmlid} from "@pbms_theme_nigeria/js/navbar_sidebar";
 
-// The ADMINISTRATION sidebar section is only for PBMS super administrators
-// (OpenG2P PBMS > Program Super Administration on the user's Access Rights).
-const NSIPA_SUPER_ADMIN_GROUP = "g2p_pbms.group_program_super_administration";
+// The ADMINISTRATION sidebar section is only for system administrators
+// (OpenG2P PBMS > System Administration on the user's Access Rights).
+const NSIPA_SUPER_ADMIN_GROUP = "pbms_rbac_nigeria.group_system_administration";
 
 // ADMINISTRATION links, resolved by menu xmlid so the ids work on any database.
 const NSIPA_ADMIN_LINKS = [
