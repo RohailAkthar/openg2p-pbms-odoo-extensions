@@ -1,0 +1,129 @@
+// PBMS Analytics page: same look as the MBR analytics page (cream page, white cards with a green top edge).
+$pba-bg: #f3f0e4;
+$pba-card-border: #e3e0d4;
+$pba-green: #3b8758;
+$pba-text: #1f2a24;
+$pba-text-2: #2c3a33;
+$pba-muted: #5f6b64;
+$pba-rule: #e7e5dc;
+$pba-grid: #dcdfd6;
+
+.pba {
+    position: relative;
+    height: 100%;
+    overflow-y: auto;
+    background: $pba-bg;
+    color: $pba-text;
+
+    .pba_inner {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 28px clamp(14px, 3vw, 40px) 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    h1 { font-size: 30px; font-weight: 700; margin: 0 0 6px; color: $pba-text; letter-spacing: -0.01em; }
+    h3 { font-size: 18px; font-weight: 700; margin: 0; color: $pba-text; }
+
+    .pba_meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; font-size: 15px; color: $pba-muted; }
+    .pba_badge { background: #f6e7c4; color: #7a5a12; font-weight: 600; font-size: 13px; padding: 2px 10px; border-radius: 6px; }
+
+    // Headline figures
+    .pba_kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+    .pba_kpi { background: #fff; border: 1px solid $pba-card-border; border-radius: 10px; padding: 18px 22px; min-width: 0; }
+    .pba_kpi_label { font-size: 15px; color: #4a5650; }
+    .pba_kpi_value { font-size: 32px; font-weight: 700; margin-top: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; color: $pba-text; }
+
+    // Cards and rows
+    .pba_row { display: flex; flex-wrap: wrap; gap: 16px; }
+    .pba_card {
+        background: #fff;
+        border: 1px solid $pba-card-border;
+        border-top: 4px solid $pba-green;
+        border-radius: 10px;
+        padding: 20px 24px 16px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    .pba_w2 { flex: 2 1 520px; }
+    .pba_w1 { flex: 1 1 300px; }
+    .pba_wh { flex: 1 1 420px; }
+    .pba_sub { font-size: 15px; color: $pba-muted; margin: 6px 0 16px; }
+    .pba_src { margin-top: auto; padding-top: 14px; border-top: 1px solid $pba-rule; font-size: 14px; color: $pba-muted; }
+    .pba_chart { margin-bottom: 16px; }
+    .pba_msg { color: $pba-muted; font-size: 14px; margin: 8px 0; }
+
+    // SVG text
+    svg text { font-size: 13px; fill: $pba-muted; font-variant-numeric: tabular-nums; }
+    svg text.pba_strong { font-weight: 700; fill: $pba-text; }
+    svg text.pba_big { font-size: 28px; font-weight: 700; fill: $pba-text; }
+    svg text.pba_ringv { font-size: 20px; font-weight: 700; fill: $pba-text; }
+    .pba_grid { stroke: $pba-grid; stroke-dasharray: 2 4; }
+    .pba_svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+    // Legends
+    .pba_legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: #3d4a43; margin: 0 0 12px; }
+    .pba_legend_v { display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: $pba-text-2; margin-top: 22px; font-variant-numeric: tabular-nums; }
+    .pba_sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+
+    // Donut
+    .pba_donut { display: flex; flex-direction: column; align-items: center; }
+    .pba_donut_svg { width: 100%; max-width: 220px; height: auto; display: block; }
+    .pba_donut .pba_legend_v { align-self: stretch; }
+
+    // Horizontal bars
+    .pba_hbars { display: flex; flex-direction: column; gap: 10px; }
+    .pba_hrow { display: grid; grid-template-columns: minmax(140px, 30%) 1fr; align-items: center; gap: 14px; }
+    .pba_hlabel { text-align: right; font-size: 14px; color: $pba-text-2; }
+    .pba_htrack { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pba_hfill { height: 24px; border-radius: 3px; min-width: 2px; }
+    .pba_hval { font-size: 13px; color: #3d4a43; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    // Rings
+    .pba_rings { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 22px 12px; }
+    .pba_ring { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .pba_ring_t { font-weight: 700; font-size: 15px; margin-top: 10px; color: $pba-text; }
+    .pba_ring_s { font-size: 14px; color: #4a5650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    // Heatmap
+    .pba_heat { display: grid; grid-template-columns: minmax(120px, auto) repeat(3, minmax(64px, 1fr)); gap: 4px; font-size: 13px; }
+    .pba_heat_h { text-align: center; color: #4a5650; padding: 4px 0 6px; }
+    .pba_heat_r { text-align: right; color: $pba-text-2; padding-right: 10px; align-self: center; font-size: 14px; }
+    .pba_heat_c { text-align: center; padding: 11px 4px; border-radius: 4px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: default; }
+
+    // Tooltip
+    .pba_tip {
+        position: fixed;
+        z-index: 1050;
+        pointer-events: none;
+        background: #fff;
+        border: 1px solid $pba-card-border;
+        box-shadow: 0 6px 18px rgba(31, 42, 36, 0.14);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 13px;
+        color: $pba-text-2;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+    .pba_tip_h { font-weight: 700; color: $pba-text; margin-bottom: 2px; }
+
+    @media (max-width: 640px) {
+        .pba_hrow { grid-template-columns: 1fr; gap: 4px; }
+        .pba_hlabel { text-align: left; }
+    }
+}
+
+// WORKSPACE sidebar icon for Analytics (bar chart), following nsipa_sidebar_icons.scss.
+@media (min-width: 768px) {
+    .o_main_navbar .o_menu_sections {
+        [data-menu-xmlid="pbms_analytics.menu_pbms_analytics"]::before,
+        .dropdown-toggle[data-menu-xmlid="pbms_analytics.menu_pbms_analytics"]::before {
+            content: "";
+            --nsipa-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 20.5h17M7 17v-5M12 17V6.5M17 17v-8'/%3E%3C/svg%3E");
+        }
+    }
+}

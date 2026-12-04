@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pbms_analytics.Dashboard">
+        <div class="pba">
+            <div t-if="!state.allowed" class="pba_inner">
+                <h1>Analytics</h1>
+                <p class="pba_msg">This page is available to Program Super Administration only.</p>
+            </div>
+            <div t-else="" class="pba_inner">
+                <header class="pba_head">
+                    <h1>Analytics</h1>
+                    <p class="pba_meta">
+                        Programme Beneficiary Management System · Latest cycle <t t-esc="fmt.month(kpis.lastMonth)"/>
+                        <span t-if="data.isSample" class="pba_badge">Sample data</span>
+                    </p>
+                </header>
+
+                <!-- Headline figures -->
+                <section class="pba_kpis">
+                    <div class="pba_kpi">
+                        <div class="pba_kpi_label">Active Programmes</div>
+                        <div class="pba_kpi_value" t-esc="fmt.int(kpis.active)"/>
+                    </div>
+                    <div class="pba_kpi">
+                        <div class="pba_kpi_label">Beneficiaries Enrolled</div>
+                        <div class="pba_kpi_value" t-esc="fmt.int(kpis.enrolled)"/>
+                    </div>
+                    <div class="pba_kpi">
+                        <div class="pba_kpi_label">Disbursed Year to Date</div>
+                        <div class="pba_kpi_value" t-esc="fmt.naira(kpis.ytd)"/>
+                    </div>
+                    <div class="pba_kpi">
+                        <div class="pba_kpi_label">Reconciled, Current Cycle</div>
+                        <div class="pba_kpi_value" t-esc="kpis.reconciledPct === null ? '—' : fmt.pct(kpis.reconciledPct)"/>
+                    </div>
+                </section>
+
+                <div class="pba_row">
+                    <!-- Disbursement trends -->
+                    <section class="pba_card pba_w2">
+                        <h3>Disbursement Trends</h3>
+                        <p class="pba_sub">Naira credited to beneficiaries, by month</p>
+                        <t t-set="tr" t-value="trend"/>
+                        <div class="pba_chart">
+                            <svg t-attf-viewBox="0 0 {{tr.W}} {{tr.H}}" class="pba_svg" role="img" aria-label="Area chart of naira disbursed per month">
+                                <t t-foreach="tr.ticks" t-as="tk" t-key="tk.v">
+                                    <line t-att-x1="tr.L" t-att-x2="tr.W - 4" t-att-y1="tk.y" t-att-y2="tk.y" class="pba_grid"/>
+                                    <text t-att-x="tr.L - 10" t-att-y="tk.y" dy="0.32em" text-anchor="end" t-esc="tk.label"/>
+                                </t>
+                                <t t-foreach="tr.points" t-as="p" t-key="p.month">
+                                    <text t-att-x="p.x" t-att-y="tr.H - 8" text-anchor="middle" t-esc="p.label"/>
+                                </t>
+                                <path t-att-d="tr.area" t-att-fill="C.green" fill-opacity="0.14"/>
+                                <path t-att-d="tr.line" fill="none" t-att-stroke="C.green" stroke-width="2.5" stroke-linejoin="round"/>
+                                <t t-if="tr.last">
+                                    <circle t-att-cx="tr.last.x" t-att-cy="tr.last.y" r="4.5" t-att-fill="C.green"/>
+                                    <text t-att-x="tr.last.x" t-att-y="tr.last.y - 12" text-anchor="middle" class="pba_strong" t-esc="fmt.naira(tr.last.amount)"/>
+                                </t>
+                                <t t-foreach="tr.points" t-as="p" t-key="'f' + p.month">
+                                    <circle t-if="state.focus === p.i" t-att-cx="p.x" t-att-cy="p.y" r="5.5" fill="#ffffff" t-att-stroke="C.green" stroke-width="2.5"/>
+                                    <rect t-att-x="p.x - tr.colW / 2" y="0" t-att-width="tr.colW" t-att-height="tr.H - tr.B" fill="transparent"
+                                          t-on-mousemove="(ev) => this.onTrendHover(ev, p)" t-on-mouseleave="hideTip"/>
+                                </t>
+                            </svg>
+                        </div>
+                        <div class="pba_src">Source: Disbursement Cycle · G2P Bridge reconciliation (MT940)</div>
+                    </section>
+
+                    <!-- Payment outcome -->
+                    <section class="pba_card pba_w1">
+                        <h3>Payment Outcome</h3>
+                        <p class="pba_sub">Current cycle payments shipped to the sponsor bank</p>
+                        <t t-set="oc" t-value="outcome"/>
+                        <div class="pba_chart pba_donut">
+                            <svg t-attf-viewBox="0 0 {{oc.S}} {{oc.S}}" class="pba_donut_svg" role="img" aria-label="Donut chart of current cycle payments by outcome">
+                                <t t-foreach="oc.rows" t-as="r" t-key="r.label">
+                                    <path t-att-d="r.d" t-att-fill="r.color"
+                                          t-on-mousemove="(ev) => this.showTip(ev, [r.label, fmt.int(r.value) + ' payments', fmt.pct(r.pct) + ' of shipped'])"
+                                          t-on-mouseleave="hideTip"/>
+                                </t>
+                                <text t-att-x="oc.R" t-att-y="oc.R" dy="0.15em" text-anchor="middle" class="pba_big" t-esc="oc.centre"/>
+                                <text t-att-x="oc.R" t-att-y="oc.R" dy="1.9em" text-anchor="middle">Reconciled</text>
+                            </svg>
+                            <div class="pba_legend_v">
+                                <div t-foreach="oc.rows" t-as="r" t-key="r.label">
+                                    <i class="pba_sw" t-attf-style="background: {{r.color}}"/>
+                                    <t t-esc="r.label"/> · <t t-esc="fmt.int(r.value)"/> (<t t-esc="fmt.pct(r.pct)"/>)
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pba_src">Source: G2P Bridge envelope summary · Shipped, Reconciled, Reversed</div>
+                    </section>
+                </div>
+
+                <!-- Beneficiaries by programme -->
+                <section class="pba_card">
+                    <h3>Beneficiaries by Programme</h3>
+                    <p class="pba_sub">Enrolled in active programmes</p>
+                    <div class="pba_legend">
+                        <span><i class="pba_sw" t-attf-style="background: {{C.green}}"/>Cash</span>
+                        <span><i class="pba_sw" t-attf-style="background: {{C.orange}}"/>In-kind</span>
+                    </div>
+                    <div class="pba_chart pba_hbars">
+                        <div t-foreach="programmes" t-as="p" t-key="p.mnemonic" class="pba_hrow"
+                             t-on-mousemove="(ev) => this.showTip(ev, [p.name, p.mnemonic + ' · ' + p.benefit + ' · ' + p.registry, fmt.int(p.enrolled) + ' enrolled'])"
+                             t-on-mouseleave="hideTip">
+                            <div class="pba_hlabel" t-esc="p.name"/>
+                            <div class="pba_htrack">
+                                <div class="pba_hfill" t-attf-style="width: calc((100% - 90px) * {{p.width / 100}}); background: {{p.color}}"/>
+                                <span class="pba_hval" t-esc="fmt.int(p.enrolled)"/>
+                            </div>
+                        </div>
+                        <p t-if="!programmes.length" class="pba_msg">No active programme has enrolled beneficiaries yet.</p>
+                    </div>
+                    <div class="pba_src">Source: Programme Definition · Enrolment beneficiary lists</div>
+                </section>
+
+                <div class="pba_row">
+                    <!-- Payment pipeline -->
+                    <section class="pba_card pba_wh">
+                        <h3>Payment Pipeline</h3>
+                        <p class="pba_sub">Share of declared payments at each G2P Bridge step, current cycle</p>
+                        <div class="pba_chart pba_rings">
+                            <div t-foreach="rings" t-as="g" t-key="g.label" class="pba_ring">
+                                <svg viewBox="0 0 116 116" width="116" height="116" role="img" t-att-aria-label="g.label + ', ' + fmt.pct(g.pct) + ' of declared'">
+                                    <circle cx="58" cy="58" t-att-r="g.r" fill="none" t-att-stroke="C.track" stroke-width="10"/>
+                                    <circle t-if="g.pct > 0" cx="58" cy="58" t-att-r="g.r" fill="none" t-att-stroke="g.color" stroke-width="10"
+                                            stroke-linecap="round" t-att-stroke-dasharray="g.dash" transform="rotate(-90 58 58)"/>
+                                    <text x="58" y="58" dy="0.35em" text-anchor="middle" class="pba_ringv" t-esc="fmt.pct(g.pct)"/>
+                                </svg>
+                                <div class="pba_ring_t" t-esc="g.label"/>
+                                <div class="pba_ring_s"><t t-esc="fmt.int(g.value)"/> payments</div>
+                            </div>
+                        </div>
+                        <div class="pba_src">Source: G2P Bridge envelope summary</div>
+                    </section>
+
+                    <!-- Batch processing -->
+                    <section class="pba_card pba_wh">
+                        <h3>Batch Processing</h3>
+                        <p class="pba_sub">Disbursement batches by outcome at each step</p>
+                        <t t-set="hm" t-value="heat"/>
+                        <div class="pba_chart pba_heat">
+                            <div/>
+                            <div t-foreach="hm.cols" t-as="c" t-key="c.key" class="pba_heat_h" t-esc="c.label"/>
+                            <t t-foreach="hm.rows" t-as="r" t-key="r.process">
+                                <div class="pba_heat_r" t-esc="r.process"/>
+                                <div t-foreach="r.cells" t-as="cell" t-key="cell.key" class="pba_heat_c"
+                                     t-attf-style="background: {{cell.bg}}; color: {{cell.fg}}"
+                                     t-on-mousemove="(ev) => this.showTip(ev, [r.process, fmt.int(cell.value) + ' batches ' + cell.label.toLowerCase()])"
+                                     t-on-mouseleave="hideTip"
+                                     t-esc="fmt.int(cell.value)"/>
+                            </t>
+                        </div>
+                        <div class="pba_src">Source: G2P Bridge batch summary · Processing statuses</div>
+                    </section>
+                </div>
+            </div>
+
+            <div t-if="state.tip" class="pba_tip" t-attf-style="left: {{state.tip.x}}px; top: {{state.tip.y}}px">
+                <div t-foreach="state.tip.lines" t-as="l" t-key="l_index" t-att-class="l_index === 0 ? 'pba_tip_h' : ''" t-esc="l"/>
+            </div>
+        </div>
+    </t>
+</templates>
