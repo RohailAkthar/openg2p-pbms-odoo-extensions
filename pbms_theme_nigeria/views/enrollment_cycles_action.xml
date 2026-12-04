@@ -120,6 +120,11 @@
             <xpath expr="//form" position="attributes">
                 <attribute name="class">nsipa_cycle_detail</attribute>
             </xpath>
+            <!-- Disbursement cycle navigation moves into the page header row (next to Download).
+                 Enrolment navigation stays in the statusbar. -->
+            <xpath expr="//header/button[@name='action_prev_cycle'][contains(@invisible, 'disbursement')]" position="replace"/>
+            <xpath expr="//header/button[@name='action_next_cycle'][contains(@invisible, 'disbursement')]" position="replace"/>
+            <xpath expr="//header/button[@name='action_current_cycle'][contains(@invisible, 'disbursement')]" position="replace"/>
             <xpath expr="//sheet/field[@name='beneficiary_list_id']" position="before">
                 <div class="nsipa_page_header">
                     <div class="nsipa_page_header_text">
@@ -132,6 +137,8 @@
                             <field name="cycle_name" readonly="1" nolabel="1"/>
                         </p>
                     </div>
+                    <!-- Disbursement only: one right-aligned row, Download block first, then cycle navigation. -->
+                    <div class="nsipa_cycle_header_row" invisible="list_stage != 'disbursement'">
                     <!-- Download of the approved disbursement list (models/beneficiary_export.py): only once every
                          approval stage is done. -->
                     <div class="nsipa_header_actions nsipa_export_actions" invisible="list_stage != 'disbursement' or current_approval_status != 'APPROVED'">
@@ -148,6 +155,16 @@
                         <div class="nsipa_export_note text-danger" invisible="nsipa_export_state != 'failed'">
                             Previous attempt failed: <field name="nsipa_export_error" readonly="1" nolabel="1"/>
                         </div>
+                    </div>
+                    <!-- Disbursement cycle navigation, moved here from the statusbar (same actions and rules). -->
+                    <div class="nsipa_cycle_nav">
+                        <button name="action_prev_cycle" type="object" string="&#8592; Prev Cycle" class="btn btn-secondary"
+                                invisible="show_approval_buttons or list_stage != 'disbursement' or not prev_disbursement_cycle_id"/>
+                        <button name="action_next_cycle" type="object" string="Next Cycle &#8594;" class="btn btn-secondary"
+                                invisible="show_approval_buttons or list_stage != 'disbursement' or not next_disbursement_cycle_id"/>
+                        <button name="action_current_cycle" type="object" string="Go to Current Cycle" class="btn btn-secondary"
+                                invisible="show_approval_buttons or list_stage != 'disbursement' or is_viewing_current_disbursement_cycle"/>
+                    </div>
                     </div>
                 </div>
                 <!-- Enrolment list auto-rejected because generation failed (models/enrolment_auto_approval.py). -->

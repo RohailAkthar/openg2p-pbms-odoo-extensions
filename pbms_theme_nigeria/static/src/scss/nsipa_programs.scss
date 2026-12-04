@@ -1115,3 +1115,33 @@ $p-primary: #2e6b4a;
         color: #b3261e;
     }
 }
+// Disbursement cycle header: Download block, then Prev / Next / Go to Current, side by side.
+.nsipa_cycle_header_row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 10px;
+    .nsipa_cycle_nav {
+        display: flex;
+        gap: 10px;
+        &:empty {
+            display: none;
+        }
+        .btn {
+            height: 44px;
+            padding: 0 20px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+        .btn-secondary {
+            background: #fff;
+            border: 1px solid $p-border;
+            color: $p-dark;
+        }
+    }
+}
+// Any buttons still in the statusbar (Approve / Reject / Create New List) float into the same
+// top-right corner; when shown, drop the header row below them instead of underneath.
+.nsipa_cycle_detail:has(.o_form_statusbar .o_statusbar_buttons > .btn) .nsipa_cycle_header_row {
+    margin-top: 54px; // 44px button + 10px gap
+}
