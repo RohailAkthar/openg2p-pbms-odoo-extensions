@@ -218,16 +218,18 @@ select.o_input {
 
 // ---------- Report screens (e.g. Disbursement Envelope / Batch Summary) ----------
 // Odoo puts the report's Print button in front of the breadcrumb, where it squeezes against the big NSIPA
-// page title. On report screens (an iframe in the content), move it to the right end of the header.
+// page title. On report screens (an iframe in the content), pin it to the right edge of the header row,
+// in line with the right edge of the report below.
 .o_action:has(.o_content > iframe) {
-    .o_control_panel_breadcrumbs {
-        flex-grow: 1;
-        width: 100%;
+    .o_control_panel_main {
+        position: relative;
     }
     .o_control_panel_main_buttons {
-        order: 99;
-        margin-left: auto;
-        align-self: center;
+        position: absolute;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        z-index: 2;
         .btn-primary {
             padding: 10px 28px;
             font-size: 15px;

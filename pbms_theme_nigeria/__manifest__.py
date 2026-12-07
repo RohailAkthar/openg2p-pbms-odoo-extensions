@@ -30,6 +30,7 @@
         "views/search_views.xml",
         "views/mnemonic_labels.xml",
         "views/bridge_report_templates.xml",
+        "views/cycle_detail_views.xml",
     ],
     "assets": {
         "web.assets_backend": [

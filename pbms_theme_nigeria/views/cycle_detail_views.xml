@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Disbursement Cycle detail screen: hide the "Disbursement Rules" tab (priority rules are not used by NSIPA).
+         Selected by its field because the tab title is translatable and cannot be used as a selector. -->
+    <record id="nsipa_cycle_detail_hide_disbursement_rules" model="ir.ui.view">
+        <field name="name">nsipa.cycle.detail.hide.disbursement.rules</field>
+        <field name="model">g2p.bgtask.summary.wizard</field>
+        <field name="inherit_id" ref="g2p_pbms.view_g2p_eligibility_summary_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[field[@name='priority_rule_ids']]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
