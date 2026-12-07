@@ -79,7 +79,7 @@
                                             <td t-att-title="r.bank_code"><t t-esc="r.bank_code or '—'"/></td>
                                             <td><t t-esc="r.bank_account_number or '—'"/></td>
                                             <td class="col_status_cell"><span t-attf-class="nsipa_status_badge status_{{ r.status }}" t-esc="statusLabel(r.status)"/></td>
-                                            <td t-att-title="r.reversal_reason"><t t-esc="r.reversal_reason or '—'"/></td>
+                                            <td class="col_reason_cell"><t t-esc="r.reversal_reason or '—'"/></td>
                                         </tr>
                                     </t>
                                     <tr t-if="!state.records.length" class="g2p_benef_empty">

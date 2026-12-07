@@ -39,6 +39,34 @@ PAYMENT_STATUSES = [
     ("cancelled", "Cancelled"),
 ]
 
+# Bank reversal codes (MT940 statement) shown as plain words; unknown codes become "Some code" from SOME_CODE.
+REVERSAL_REASONS = {
+    "ACCOUNT_NOT_FOUND": "Account not found",
+    "ACCOUNT_CLOSED": "Account closed",
+    "ACCOUNT_DORMANT": "Account dormant",
+    "ACCOUNT_BLOCKED": "Account blocked",
+    "ACCOUNT_FROZEN": "Account frozen",
+    "ACCOUNT_DECEASED": "Account holder deceased",
+    "BENEFICIARY_DECEASED": "Beneficiary deceased",
+    "INVALID_ACCOUNT": "Invalid account number",
+    "INVALID_ACCOUNT_NUMBER": "Invalid account number",
+    "NAME_MISMATCH": "Account name does not match",
+    "INSUFFICIENT_FUNDS": "Insufficient funds",
+    "LIMIT_EXCEEDED": "Account limit exceeded",
+}
+
+
+def _readable_reason(code):
+    if not code:
+        return code
+    code = code.strip()
+    if code.upper() in REVERSAL_REASONS:
+        return REVERSAL_REASONS[code.upper()]
+    if code.isupper() or "_" in code:
+        return code.replace("_", " ").strip().capitalize()
+    return code
+
+
 _READY_SQL = """
     SELECT disbursement_envelope_id
     FROM envelope_batch_status_for_cash
@@ -151,7 +179,7 @@ class NsipaDisbursementEnvelopeLine(models.TransientModel):
                     "bank_code": r[5],
                     "status": r[6],
                     "status_label": dict(PAYMENT_STATUSES).get(r[6], r[6]),
-                    "reversal_reason": r[7],
+                    "reversal_reason": _readable_reason(r[7]),
                     "bank_reference": r[8],
                     "bank_entry_date": r[9],
                 }

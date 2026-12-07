@@ -134,19 +134,26 @@ $p-muted: #5f6b64;
         thead th {
             text-overflow: clip;
         }
-        .col_hh { width: 14%; }
-        .col_name { width: 18%; }
-        .col_amount { width: 13%; text-align: right; }
-        .col_bank { width: 12%; }
-        .col_account { width: 14%; }
-        .col_status { width: 17%; }
-        .col_reason { width: 12%; }
+        .col_hh { width: 13%; }
+        .col_name { width: 16%; }
+        .col_amount { width: 12%; text-align: right; }
+        .col_bank { width: 11%; }
+        .col_account { width: 12%; }
+        .col_status { width: 15%; }
+        .col_reason { width: 21%; }
         td.col_amount {
             font-variant-numeric: tabular-nums;
         }
         // the status badge is never cut off
         td.col_status_cell {
             overflow: visible;
+        }
+        // failure reason wraps onto a second line instead of being cut with "..."
+        td.col_reason_cell {
+            white-space: normal;
+            line-height: 1.35;
+            padding-top: 10px;
+            padding-bottom: 10px;
         }
     }
     .nsipa_status_badge {
