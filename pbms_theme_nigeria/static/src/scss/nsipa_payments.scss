@@ -5,10 +5,18 @@ $p-primary: #2e6b4a;
 $p-border: #e5e9e4;
 $p-muted: #5f6b64;
 
+// Odoo sets `.o_action_manager > .o_action { overflow: hidden }` (more specific than a single class), which
+// stopped this page from scrolling. Let the whole page scroll, as on Approvals (nsipa_layout.scss).
+.o_action_manager > .o_action.nsipa_payments_action {
+    overflow-y: auto !important;
+}
+
 .nsipa_payments_action {
     height: 100%;
-    overflow-y: auto;
     background: #f4f6f3;
+    > * {
+        flex-shrink: 0; // keep header, chips and card at full height inside the scrolling column
+    }
 
     .nsipa_page_header {
         align-items: center;
