@@ -2,6 +2,7 @@ from . import res_company
 from . import nsipa_exact_mixin
 from . import benefit_codes
 from . import warehouse
+from . import sponsor_bank_defaults
 from . import program_definition
 from . import nsipa_search
 from . import website
