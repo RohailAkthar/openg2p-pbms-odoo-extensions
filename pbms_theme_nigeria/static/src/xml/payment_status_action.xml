@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <!-- Payments screen (payment_status_action.js). Card markup and classes shared with the Beneficiaries tab
+         (g2p_registry_addon g2p_beneficiaries_info_tpl) so both look the same. -->
+    <t t-name="pbms_theme_nigeria.EnvelopePayments">
+        <div class="o_action nsipa_payments_action">
+            <div class="nsipa_page_header">
+                <div class="nsipa_page_header_text">
+                    <div class="nsipa_eyebrow">DISBURSEMENT CYCLE</div>
+                    <h1 class="nsipa_page_title">Payments</h1>
+                    <p class="nsipa_page_subtitle">
+                        <t t-esc="subtitle"/>
+                        <span t-if="envelopeId" class="nsipa_payments_envelope"> · Envelope <t t-esc="envelopeId"/></span>
+                    </p>
+                </div>
+                <div class="nsipa_payments_header_buttons">
+                    <button type="button" class="nsipa_refresh_btn" t-on-click="onBack">← Back</button>
+                    <button type="button" class="btn btn-primary nsipa_payments_print" t-on-click="onPrint"
+                            t-att-disabled="state.printing or !state.total">Print</button>
+                </div>
+            </div>
+
+            <div class="nsipa_payments_body">
+                <div t-if="!envelopeId" class="nsipa_payments_notice">
+                    Open this page from Disbursement Cycle → Disbursement Envelopes → View Payments.
+                </div>
+                <t t-else="">
+                    <!-- Status chips: count and amount per status; click to filter -->
+                    <div class="nsipa_payment_chips">
+                        <button type="button" t-attf-class="nsipa_payment_chip chip_all {{ !state.status ? 'active' : '' }}"
+                                t-on-click="() => this.onChip(false)">
+                            <span class="chip_label">All</span>
+                            <span class="chip_count" t-esc="allCount"/>
+                            <span class="chip_amount" t-esc="money(allAmount)"/>
+                        </button>
+                        <t t-foreach="state.summary" t-as="s" t-key="s.status">
+                            <button type="button" t-attf-class="nsipa_payment_chip chip_{{ s.status }} {{ state.status === s.status ? 'active' : '' }}"
+                                    t-on-click="() => this.onChip(s.status)">
+                                <span class="chip_label" t-esc="s.label"/>
+                                <span class="chip_count" t-esc="s.count"/>
+                                <span class="chip_amount" t-esc="money(s.amount)"/>
+                            </button>
+                        </t>
+                    </div>
+
+                    <div class="g2p_beneficiaries_card nsipa_payments_card">
+                        <div class="g2p_benef_toolbar">
+                            <div class="g2p_benef_count">
+                                <strong t-esc="state.total"/> records
+                                <span t-if="state.status" class="nsipa_payments_filter"> · <t t-esc="statusLabel(state.status)"/></span>
+                            </div>
+                            <div class="g2p_benef_search">
+                                <input type="text" class="g2p_benef_search_input"
+                                       placeholder="Search household, head, account..."
+                                       t-att-value="state.searchInput" t-on-input="onSearchInput" t-on-keydown="onSearchKeydown"/>
+                                <button type="button" class="g2p_benef_btn" t-on-click="onSearch">Search</button>
+                            </div>
+                        </div>
+
+                        <div class="g2p_benef_table_wrap">
+                            <table class="g2p_benef_table nsipa_payments_table">
+                                <thead>
+                                    <tr>
+                                        <th class="col_hh">Household ID</th>
+                                        <th class="col_name">Household Head</th>
+                                        <th class="col_community">Community</th>
+                                        <th class="col_amount">Amount</th>
+                                        <th class="col_bank">Bank</th>
+                                        <th class="col_account">Account Number</th>
+                                        <th class="col_status">Status</th>
+                                        <th class="col_reason">Failure Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.records" t-as="r" t-key="r.id">
+                                        <tr>
+                                            <td t-att-title="r.household_number"><t t-esc="r.household_number"/></td>
+                                            <td t-att-title="r.beneficiary_name"><t t-esc="r.beneficiary_name or '—'"/></td>
+                                            <td t-att-title="r.community"><t t-esc="r.community or '—'"/></td>
+                                            <td class="col_amount"><t t-esc="money(r.amount)"/></td>
+                                            <td t-att-title="r.bank_code"><t t-esc="r.bank_code or '—'"/></td>
+                                            <td><t t-esc="r.bank_account_number or '—'"/></td>
+                                            <td><span t-attf-class="nsipa_status_badge status_{{ r.status }}" t-esc="statusLabel(r.status)"/></td>
+                                            <td t-att-title="r.reversal_reason"><t t-esc="r.reversal_reason or '—'"/></td>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="!state.records.length" class="g2p_benef_empty">
+                                        <td colspan="8">
+                                            <t t-if="state.loading">Loading payments...</t>
+                                            <t t-elif="state.searchText">No payments match your search.</t>
+                                            <t t-else="">No payments for this filter.</t>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="g2p_benef_pager">
+                            <div class="g2p_benef_pager_counter">
+                                <t t-esc="firstIndex"/>-<t t-esc="lastIndex"/> of <t t-esc="state.total"/>
+                                <span class="g2p_benef_pages"> · Page <t t-esc="state.page"/> of <t t-esc="totalPages"/></span>
+                            </div>
+                            <div class="g2p_benef_pager_buttons">
+                                <button type="button" class="g2p_benef_btn" t-on-click="prevPage"
+                                        t-att-disabled="state.loading or state.page &lt;= 1">Previous</button>
+                                <button type="button" class="g2p_benef_btn" t-on-click="nextPage"
+                                        t-att-disabled="state.loading or state.page &gt;= totalPages">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

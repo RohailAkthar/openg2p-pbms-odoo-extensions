@@ -1,57 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <!-- Payment status per beneficiary (models/payment_status.py) -->
-    <record id="nsipa_envelope_payment_tree" model="ir.ui.view">
-        <field name="name">nsipa.envelope.payment.tree</field>
-        <field name="model">nsipa.envelope.payment</field>
-        <field name="arch" type="xml">
-            <tree create="0" edit="0" delete="0"
-                  decoration-success="status == 'paid'"
-                  decoration-danger="status == 'reversed'"
-                  decoration-warning="status == 'not_sent'"
-                  decoration-info="status == 'pending'"
-                  decoration-muted="status == 'cancelled'">
-                <field name="beneficiary_id"/>
-                <field name="beneficiary_name"/>
-                <field name="amount" sum="Total"/>
-                <field name="measurement_unit"/>
-                <field name="bank_code"/>
-                <field name="bank_account_number"/>
-                <field name="status" widget="badge"
-                       decoration-success="status == 'paid'"
-                       decoration-danger="status == 'reversed'"
-                       decoration-warning="status == 'not_sent'"
-                       decoration-info="status == 'pending'"/>
-                <field name="reversal_reason"/>
-                <field name="bank_reference" optional="show"/>
-                <field name="bank_entry_date" optional="show"/>
-                <field name="disbursement_id" optional="hide"/>
-                <field name="disbursement_envelope_id" optional="hide"/>
-            </tree>
-        </field>
-    </record>
-
-    <record id="nsipa_envelope_payment_search" model="ir.ui.view">
-        <field name="name">nsipa.envelope.payment.search</field>
-        <field name="model">nsipa.envelope.payment</field>
-        <field name="arch" type="xml">
-            <search>
-                <field name="beneficiary_id"/>
-                <field name="beneficiary_name"/>
-                <field name="bank_account_number"/>
-                <filter name="paid" string="Paid" domain="[('status', '=', 'paid')]"/>
-                <filter name="reversed" string="Reversed / Failed" domain="[('status', '=', 'reversed')]"/>
-                <filter name="not_sent" string="Not Sent - No Bank Account" domain="[('status', '=', 'not_sent')]"/>
-                <filter name="pending" string="Awaiting Bank Statement" domain="[('status', '=', 'pending')]"/>
-                <separator/>
-                <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
-                <filter name="group_bank" string="Bank" context="{'group_by': 'bank_code'}"/>
-                <filter name="group_reason" string="Failure Reason" context="{'group_by': 'reversal_reason'}"/>
-            </search>
-        </field>
-    </record>
-
-    <!-- Disbursement Envelopes tab: "View Payments" next to "View Envelope", only when the envelope is done -->
+    <!-- Disbursement Envelopes tab: "View Payments" next to "View Envelope", only when the envelope is done.
+         It opens the Payments screen (client action nsipa_envelope_payments, static/src/js/payment_status_action.js). -->
     <record id="nsipa_cycle_detail_view_payments_button" model="ir.ui.view">
         <field name="name">nsipa.cycle.detail.view.payments.button</field>
         <field name="model">g2p.bgtask.summary.wizard</field>
@@ -64,4 +14,85 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Printable payment report (Print button on the Payments screen; prints the current filter) -->
+    <record id="action_report_nsipa_envelope_payments" model="ir.actions.report">
+        <field name="name">Payment Status Report</field>
+        <field name="model">nsipa.envelope.payment</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">pbms_theme_nigeria.report_nsipa_envelope_payments</field>
+        <field name="report_file">pbms_theme_nigeria.report_nsipa_envelope_payments</field>
+    </record>
+
+    <template id="report_nsipa_envelope_payments">
+        <t t-call="web.report_layout">
+            <t t-call="web.basic_layout">
+                <t t-set="first" t-value="docs[:1]"/>
+                <t t-set="unit" t-value="first.measurement_unit or ''"/>
+                <div class="page" style="border: 1px solid black; padding: 20px; font-size: 13px;">
+                    <p>Date: <span t-esc="time.strftime('%d %b %Y')"/></p>
+                    <div style="margin-bottom: 16px;">
+                        <center>
+                            <img t-att-src="'/pbms_theme_nigeria/static/src/img/nsipa_login_logo.png'" alt="NSIPA Logo" style="max-height: 90px;"/>
+                        </center>
+                        <h2><center><strong>Payment Status Report</strong></center></h2>
+                        <center t-if="first.envelope_label"><span t-esc="first.envelope_label"/></center>
+                        <center style="color: #5f6b64;">Envelope <span t-esc="first.disbursement_envelope_id"/></center>
+                    </div>
+
+                    <table class="table table-sm" style="width: 60%; margin: 0 auto 20px;">
+                        <thead>
+                            <tr><th>Status</th><th style="text-align: right;">Beneficiaries</th><th style="text-align: right;">Amount</th></tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="['paid', 'reversed', 'not_sent', 'pending', 'cancelled']" t-as="st">
+                                <t t-set="sub" t-value="docs.filtered_domain([('status', '=', st)])"/>
+                                <tr t-if="sub">
+                                    <td t-esc="sub[:1].status_label"/>
+                                    <td style="text-align: right;" t-esc="len(sub)"/>
+                                    <td style="text-align: right;"><t t-esc="'{:,.2f}'.format(sum(sub.mapped('amount')))"/> <t t-esc="unit"/></td>
+                                </tr>
+                            </t>
+                            <tr style="font-weight: bold; border-top: 2px solid #1f3d2e;">
+                                <td>Total</td>
+                                <td style="text-align: right;" t-esc="len(docs)"/>
+                                <td style="text-align: right;"><t t-esc="'{:,.2f}'.format(sum(docs.mapped('amount')))"/> <t t-esc="unit"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="table table-sm table-striped" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Household ID</th>
+                                <th>Household Head</th>
+                                <th>Community</th>
+                                <th style="text-align: right;">Amount</th>
+                                <th>Bank</th>
+                                <th>Account Number</th>
+                                <th>Status</th>
+                                <th>Failure Reason</th>
+                                <th>Bank Reference</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="docs" t-as="doc">
+                                <td t-esc="doc_index + 1"/>
+                                <td t-esc="doc.household_number"/>
+                                <td t-esc="doc.beneficiary_name"/>
+                                <td t-esc="doc.community"/>
+                                <td style="text-align: right;" t-esc="'{:,.2f}'.format(doc.amount)"/>
+                                <td t-esc="doc.bank_code"/>
+                                <td t-esc="doc.bank_account_number"/>
+                                <td t-esc="doc.status_label"/>
+                                <td t-esc="doc.reversal_reason"/>
+                                <td t-esc="doc.bank_reference"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
 </odoo>

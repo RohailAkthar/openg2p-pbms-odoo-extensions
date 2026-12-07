@@ -55,6 +55,9 @@
             "pbms_theme_nigeria/static/src/scss/nsipa_controls.scss",
             "pbms_theme_nigeria/static/src/scss/nsipa_sidebar_icons.scss",
             "pbms_theme_nigeria/static/src/scss/nsipa_program_popup.scss",
+            "pbms_theme_nigeria/static/src/scss/nsipa_payments.scss",
+            "pbms_theme_nigeria/static/src/js/payment_status_action.js",
+            "pbms_theme_nigeria/static/src/xml/payment_status_action.xml",
         ],
         "web.assets_frontend": [
             "pbms_theme_nigeria/static/src/scss/nigeria_login.scss",
