@@ -14,6 +14,7 @@
         "g2p_pbms",
     ],
     "data": [
+        "security/ir.model.access.csv",
         "data/website_branding.xml",
         "data/benefit_codes.xml",
         "data/sponsor_bank.xml",
@@ -31,6 +32,7 @@
         "views/mnemonic_labels.xml",
         "views/bridge_report_templates.xml",
         "views/cycle_detail_views.xml",
+        "views/payment_status_views.xml",
     ],
     "assets": {
         "web.assets_backend": [
