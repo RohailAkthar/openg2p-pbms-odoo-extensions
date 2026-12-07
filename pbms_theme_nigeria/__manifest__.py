@@ -29,6 +29,7 @@
         "views/sponsor_bank_popup_views.xml",
         "views/search_views.xml",
         "views/mnemonic_labels.xml",
+        "views/bridge_report_templates.xml",
     ],
     "assets": {
         "web.assets_backend": [

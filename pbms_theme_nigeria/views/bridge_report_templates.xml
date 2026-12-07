@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- NSIPA branding for the G2P Bridge summary reports (g2p_pbms): NSIPA logo instead of the OpenG2P one,
+         and no hardcoded "Place: localhost" line. -->
+    <template id="print_disbursement_envelope_summary_nsipa" inherit_id="g2p_pbms.print_disbursement_envelope_summary">
+        <xpath expr="//p[strong[text()='localhost']]" position="replace"/>
+        <xpath expr="//div[hasclass('page')]//center/img" position="attributes">
+            <attribute name="t-att-src">'/pbms_theme_nigeria/static/src/img/nsipa_login_logo.png'</attribute>
+            <attribute name="alt">NSIPA Logo</attribute>
+        </xpath>
+    </template>
+
+    <template id="print_disbursement_batch_summary_nsipa" inherit_id="g2p_pbms.print_disbursement_batch_summary">
+        <xpath expr="//p[strong[text()='localhost']]" position="replace"/>
+    </template>
+</odoo>
