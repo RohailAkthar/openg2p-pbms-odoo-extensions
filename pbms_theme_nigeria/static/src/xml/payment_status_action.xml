@@ -63,7 +63,6 @@
                                     <tr>
                                         <th class="col_hh">Household ID</th>
                                         <th class="col_name">Household Head</th>
-                                        <th class="col_community">Community</th>
                                         <th class="col_amount">Amount</th>
                                         <th class="col_bank">Bank</th>
                                         <th class="col_account">Account Number</th>
@@ -76,16 +75,15 @@
                                         <tr>
                                             <td t-att-title="r.household_number"><t t-esc="r.household_number"/></td>
                                             <td t-att-title="r.beneficiary_name"><t t-esc="r.beneficiary_name or '—'"/></td>
-                                            <td t-att-title="r.community"><t t-esc="r.community or '—'"/></td>
                                             <td class="col_amount"><t t-esc="money(r.amount)"/></td>
                                             <td t-att-title="r.bank_code"><t t-esc="r.bank_code or '—'"/></td>
                                             <td><t t-esc="r.bank_account_number or '—'"/></td>
-                                            <td><span t-attf-class="nsipa_status_badge status_{{ r.status }}" t-esc="statusLabel(r.status)"/></td>
+                                            <td class="col_status_cell"><span t-attf-class="nsipa_status_badge status_{{ r.status }}" t-esc="statusLabel(r.status)"/></td>
                                             <td t-att-title="r.reversal_reason"><t t-esc="r.reversal_reason or '—'"/></td>
                                         </tr>
                                     </t>
                                     <tr t-if="!state.records.length" class="g2p_benef_empty">
-                                        <td colspan="8">
+                                        <td colspan="7">
                                             <t t-if="state.loading">Loading payments...</t>
                                             <t t-elif="state.searchText">No payments match your search.</t>
                                             <t t-else="">No payments for this filter.</t>
