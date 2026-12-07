@@ -78,16 +78,16 @@
                         </thead>
                         <tbody>
                             <tr t-foreach="docs" t-as="doc">
-                                <td t-esc="doc_index + 1"/>
-                                <td t-esc="doc.household_number"/>
-                                <td t-esc="doc.beneficiary_name"/>
-                                <td t-esc="doc.community"/>
-                                <td style="text-align: right;" t-esc="'{:,.2f}'.format(doc.amount)"/>
-                                <td t-esc="doc.bank_code"/>
-                                <td t-esc="doc.bank_account_number"/>
-                                <td t-esc="doc.status_label"/>
-                                <td t-esc="doc.reversal_reason"/>
-                                <td t-esc="doc.bank_reference"/>
+                                <td><t t-esc="doc_index + 1"/></td>
+                                <td><t t-esc="doc.household_number or '—'"/></td>
+                                <td><t t-esc="doc.beneficiary_name or '—'"/></td>
+                                <td><t t-esc="doc.community or '—'"/></td>
+                                <td style="text-align: right; white-space: nowrap;"><t t-esc="'{:,.2f}'.format(doc.amount or 0)"/></td>
+                                <td><t t-esc="doc.bank_code or '—'"/></td>
+                                <td><t t-esc="doc.bank_account_number or '—'"/></td>
+                                <td><t t-esc="doc.status_label or '—'"/></td>
+                                <td><t t-esc="doc.reversal_reason or '—'"/></td>
+                                <td><t t-esc="doc.bank_reference or '—'"/></td>
                             </tr>
                         </tbody>
                     </table>
