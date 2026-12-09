@@ -189,8 +189,8 @@ $nl-gold: #8a6d2f;
 }
 
 
-// ---------- Help on the sign-in page (CSS-only toggle) ----------
-.g2p_login {
+// ---------- Help on every sign-in screen (CSS-only toggle, templates/auth_help_templates.xml) ----------
+.nigeria-auth-help {
     .nigeria-login-help-toggle { position: absolute; opacity: 0; pointer-events: none; }
     .nigeria-login-help-btn {
         position: fixed; right: 24px; bottom: 24px; z-index: 1040;

@@ -22,6 +22,7 @@
         "data/beneficiary_export_cron.xml",
         "views/webclient_templates.xml",
         "templates/login_templates.xml",
+        "templates/auth_help_templates.xml",
         "views/program_list_views.xml",
         "views/program_popup_views.xml",
         "views/enrollment_cycles_action.xml",
