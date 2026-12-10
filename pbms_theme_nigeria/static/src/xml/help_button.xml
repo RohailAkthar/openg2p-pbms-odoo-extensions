@@ -15,33 +15,30 @@
                     <button type="button" class="nsipa_help_close" t-on-click="toggle">Close</button>
                 </div>
                 <div class="nsipa_help_body">
-                    <div class="nsipa_help_auto">Help for: <t t-esc="state.name"/></div>
+                    <div class="nsipa_help_auto">Automatically selected: <t t-esc="state.name"/> • all users</div>
                     <h3><t t-esc="state.help.title"/></h3>
                     <p><t t-esc="state.help.intro"/></p>
                     <ol>
                         <li t-foreach="state.help.steps" t-as="step" t-key="step_index"><t t-esc="step"/></li>
                     </ol>
                     <h4>What you need</h4>
-                    <p><t t-esc="state.help.need"/></p>
+                    <p><t t-esc="common.need"/></p>
                     <h4>Next step</h4>
-                    <p><t t-esc="state.help.next"/></p>
-                    <t t-if="state.help.issues and state.help.issues.length">
-                        <h4>Common issues</h4>
-                        <ul class="nsipa_help_issues">
-                            <li t-foreach="state.help.issues" t-as="issue" t-key="issue_index"><t t-esc="issue"/></li>
-                        </ul>
-                    </t>
+                    <p><t t-esc="common.next"/></p>
+                    <h4>Common issues</h4>
+                    <p><t t-esc="common.issues"/></p>
                     <div class="nsipa_help_version">Published version 1</div>
                     <div class="nsipa_help_browse">
-                        <a href="#" class="nsipa_help_link" t-on-click.prevent="openCurrentGuide">Read the full guide: <t t-esc="guideTitle"/> →</a>
-                        <t t-if="relatedGuides.length">
-                            <h4>Related guides</h4>
-                            <ul>
-                                <li t-foreach="relatedGuides" t-as="g" t-key="g.id">
-                                    <a href="#" t-on-click.prevent="() => this.openKnowledge(g.id)"><t t-esc="g.title"/></a>
-                                </li>
-                            </ul>
-                        </t>
+                        <button type="button" class="nsipa_help_browse_toggle" t-on-click="toggleBrowse">
+                            <span t-esc="state.browse ? '▼' : '▶'"/> Browse other help (optional)
+                        </button>
+                        <ul t-if="state.browse">
+                            <li t-foreach="allHelp" t-as="item" t-key="item.title">
+                                <a href="#" t-on-click.prevent="() => this.showHelp(item)"><t t-esc="item.title"/></a>
+                            </li>
+                        </ul>
+                        <a href="#" class="nsipa_help_link" t-on-click.prevent="openCurrentGuide">Read the full guide for this screen →</a>
+                        <a href="#" class="nsipa_help_link" t-on-click.prevent="() => this.openKnowledge('what-is-pbms')">Open knowledge library</a>
                         <a t-if="aiUrl" t-att-href="aiUrl" target="_blank" class="nsipa_help_link">Ask local AI about this stage</a>
                     </div>
                     <div class="nsipa_help_foot">Guidance explains tasks. Your account determines the actions available.</div>

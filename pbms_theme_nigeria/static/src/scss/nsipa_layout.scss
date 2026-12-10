@@ -777,8 +777,7 @@ $nsipa-h: 80px;
         position: fixed;
         right: 24px;
         bottom: 24px;
-        // Above Odoo popups (.modal is 1055) so Help works while "New program" etc. is open.
-        z-index: 1065;
+        z-index: 1040;
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -816,7 +815,7 @@ $nsipa-h: 80px;
         position: fixed;
         right: 24px;
         bottom: 84px;
-        z-index: 1066;
+        z-index: 1041;
         display: flex;
         flex-direction: column;
         width: 420px;
@@ -872,8 +871,7 @@ $nsipa-h: 80px;
         p {
             margin: 0 0 8px;
         }
-        ol,
-        ul.nsipa_help_issues {
+        ol {
             padding-left: 22px;
             margin: 8px 0;
         }
