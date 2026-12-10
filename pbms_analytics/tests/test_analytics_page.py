@@ -161,6 +161,7 @@ class TestAnalyticsData(TransactionCase):
         self.assertEqual(len(data["programs"]), len(active))
         for prog in data["programs"]:
             self.assertIn("statusKey", prog)
+            self.assertEqual(prog["name"], prog["mnemonic"])  # same name as everywhere else in PBMS
 
     def test_bridge_figures(self):
         cursor = MagicMock()

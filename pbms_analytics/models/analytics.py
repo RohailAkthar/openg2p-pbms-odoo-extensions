@@ -131,7 +131,7 @@ class PbmsAnalytics(models.AbstractModel):
                 {
                     "id": prog.id,
                     "mnemonic": prog.program_mnemonic,
-                    "name": prog.description or prog.program_mnemonic,
+                    "name": prog.program_mnemonic,  # the programme name (not the description)
                     "enrolled": enrolled.get(prog.id, 0),
                     "latestCycleId": dc.id if dc else False,
                     "latestCycleName": dc.cycle_name if dc else "",
