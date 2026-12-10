@@ -11,9 +11,10 @@
     "assets": {
         "web.assets_backend": [
             "pbms_knowledge/static/src/scss/knowledge.scss",
-            "pbms_knowledge/static/src/js/guides_data.js",
+            "pbms_knowledge/static/src/js/guides_loader.js",
             "pbms_knowledge/static/src/js/knowledge.js",
             "pbms_knowledge/static/src/xml/knowledge.xml",
+            "pbms_knowledge/static/src/xml/guides_content.xml",
         ],
     },
     "application": False,

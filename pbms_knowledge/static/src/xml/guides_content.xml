@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <!-- PBMS Knowledge library content. Static: bundled with the page, no server or API call.
+         Edit this file to add or change guides; no other file needs to change.
+         <category id title icon blurb/>  - a section of the library.
+         <guide id category title roles>  - one guide. Inside it, in any order:
+             <summary>, <chip> (optional flow strip, in order), <step title="...">detail</step>,
+             <need>, <next>, <issue> (one per issue), <related>other-guide-id</related>.
+         Write & as &amp; and < as &lt;. The guide id is used in links (Help button, ?guide=id). -->
+    <t t-name="pbms_knowledge.Library">
+
+        <category id="start" title="Getting started" icon="★" blurb="What PBMS is and how to find your way around."/>
+        <category id="setup" title="Program setup" icon="⚙" blurb="Everything to configure before a program can run."/>
+        <category id="enrolment" title="Enrolment" icon="✎" blurb="Decide who is in the program, cycle by cycle."/>
+        <category id="disbursement" title="Disbursement" icon="₦" blurb="Calculate, approve and pay benefits."/>
+        <category id="approvals" title="Approvals" icon="✔" blurb="Review, approve or reject lists in the queue."/>
+        <category id="reference" title="Reference" icon="☰" blurb="Statuses, roles and troubleshooting."/>
+
+        <!-- ============================== Getting started -->
+
+        <guide id="what-is-pbms" category="start" title="What is PBMS and how does it work" roles="All staff">
+            <summary>PBMS (Program &amp; Benefit Management System) is the staff workspace used to run social protection programs: it decides who is eligible, how much each person receives, gets each step approved, and tracks payment.</summary>
+            <chip>Master data</chip>
+            <chip>Program setup</chip>
+            <chip>Enrolment cycle</chip>
+            <chip>Approval</chip>
+            <chip>Disbursement cycle</chip>
+            <chip>Approval</chip>
+            <chip>Payment tracking</chip>
+            <step title="Master data">Transfer types and sponsor banks are created once and reused by every program.</step>
+            <step title="Program">A program links a target registry, eligibility rules, entitlement rules, transfer types and the approval stages.</step>
+            <step title="Enrolment cycle">Each cycle builds a beneficiary list by applying the program's eligibility rules to the registry. The list goes through verification and approval.</step>
+            <step title="Disbursement cycle">Each cycle builds a list of who gets paid and how much, using the entitlement rules. It also goes through verification and approval.</step>
+            <step title="Payment tracking">After final approval, PBMS creates the disbursement envelope and batches and shows their funding, dispatch and reconciliation status.</step>
+            <need>A PBMS staff account. The menus you see depend on the groups assigned to you.</need>
+            <next>Read 'Signing in and finding your way around', then follow the guide for your role.</next>
+            <issue>If a menu you expect is missing, you do not have the group for it. Ask the PBMS administrator.</issue>
+            <related>navigate-pbms</related>
+            <related>roles-and-permissions</related>
+            <related>end-to-end-workflow</related>
+        </guide>
+
+        <guide id="sign-in" category="start" title="Signing in, signing out and account access" roles="All staff">
+            <summary>How to sign in to PBMS with your staff account, what to do if you cannot, and how to sign out safely.</summary>
+            <step title="Open the PBMS address">Use the link your administrator gave you. You will see the &quot;Sign in to PBMS&quot; page. Bookmark it.</step>
+            <step title="Enter your email or username">Type it in the Email / Username box exactly as your administrator created it.</step>
+            <step title="Enter your password">Passwords are case-sensitive. Check that Caps Lock is off.</step>
+            <step title="Select Sign in">You are taken to the PBMS workspace. The menus shown depend on the groups assigned to you.</step>
+            <step title="Get help before you sign in">Use the Help button at the bottom right of the sign-in page for short guidance. The full manual is in Knowledge once you are signed in.</step>
+            <step title="Sign out">Select Sign out at the top right when you finish, and always on a shared computer.</step>
+            <need>A PBMS staff account created by your administrator. There is no self-registration.</need>
+            <next>Read 'Signing in and finding your way around' to learn the menus.</next>
+            <issue>Wrong email or password: check spelling and Caps Lock, then try again.</issue>
+            <issue>Forgot your password: contact your PBMS administrator to reset it. The sign-in page has no reset link.</issue>
+            <issue>Repeated failures: the account may be temporarily locked depending on your organisation's password policy. Ask the administrator to check it.</issue>
+            <issue>You can sign in but see no menus or too few: your groups are missing. Ask the administrator.</issue>
+            <issue>You were signed out unexpectedly: your session expired. Sign in again.</issue>
+            <issue>Page does not load: refresh the browser and check your network connection.</issue>
+            <related>navigate-pbms</related>
+            <related>roles-and-permissions</related>
+            <related>troubleshooting</related>
+        </guide>
+
+        <guide id="navigate-pbms" category="start" title="Signing in and finding your way around" roles="All staff">
+            <summary>How the PBMS screen is laid out and what each menu entry is for.</summary>
+            <step title="Sign in">Open the PBMS address in your browser and sign in with your staff account (see 'Signing in, signing out and account access'). Use Sign out at the top right when you finish.</step>
+            <step title="Use the left menu">Approvals, Programs, Enrolment Cycles, Disbursement Cycles, Master Data and Knowledge. Only entries you are allowed to use are shown.</step>
+            <step title="Approvals">Lists waiting for your approval, and your approval history.</step>
+            <step title="Programs">Create and configure programs.</step>
+            <step title="Enrolment Cycles / Disbursement Cycles">Run each cycle and its beneficiary lists.</step>
+            <step title="Master Data">Sponsor Banks and Transfer Types.</step>
+            <step title="Get help on any screen">Press the Help button at the bottom of the screen for short, screen-specific guidance, or open this Knowledge library for full guides.</step>
+            <need>A staff account.</need>
+            <next>Open the guide for the area you work in.</next>
+            <issue>The page looks out of date: refresh the browser.</issue>
+            <issue>Cannot sign in: contact the PBMS administrator to check your account and groups.</issue>
+            <related>sign-in</related>
+            <related>what-is-pbms</related>
+            <related>roles-and-permissions</related>
+        </guide>
+
+        <guide id="roles-and-permissions" category="start" title="Roles and what each can do" roles="Administrators, all staff">
+            <summary>PBMS uses groups. Your groups decide which menus appear and which actions (create, verify, approve) you can take.</summary>
+            <step title="Program Super Administration / Program Administration">Set up programs and oversee cycles. Super Administration sees every approval stage.</step>
+            <step title="Enrolment Operation, Verification, Approval">Create enrolment lists, verify them, and give the final enrolment approval.</step>
+            <step title="Disbursement Operation, Verification, Approval">Create disbursement lists, verify them, and give the final disbursement approval.</step>
+            <step title="Enrolment Stage 1 / 2, Disbursement Stage 1 / 2">Members can act on the matching stage in the Approvals queue.</step>
+            <step title="Service Provider, Geography, Audit Operation">Maintain service providers and geography data, or review the audit trail.</step>
+            <step title="Per-program access">Where program-level access is enabled, you only see the programs you were granted.</step>
+            <need>Groups are assigned by an administrator in Settings &gt; Users.</need>
+            <next>If you need an action you cannot see, ask your administrator for the right group.</next>
+            <issue>You can see a list but not Approve/Reject: you are not in the group set for that stage, or it is not at your stage yet.</issue>
+            <related>configure-approval-workflow</related>
+            <related>use-approval-queue</related>
+        </guide>
+
+        <!-- ============================== Program setup -->
+
+        <guide id="setup-checklist" category="setup" title="Program setup checklist (start here)" roles="Program administrators">
+            <summary>The order in which to configure PBMS before running the first cycle.</summary>
+            <chip>Transfer types</chip>
+            <chip>Sponsor banks</chip>
+            <chip>Program</chip>
+            <chip>Eligibility rules</chip>
+            <chip>Entitlement rules</chip>
+            <chip>Approval stages</chip>
+            <chip>Verification</chip>
+            <step title="1. Create transfer types">Transfer Types. They must exist before a program can use them.</step>
+            <step title="2. Create sponsor banks">Master Data &gt; Sponsor Banks, linked to the program transfer types they serve.</step>
+            <step title="3. Create the program">Programs &gt; Create. Set mnemonic, target registry, status, frequencies and service-provider options.</step>
+            <step title="4. Add transfer types to the program">Select which benefits the program delivers.</step>
+            <step title="5. Define eligibility rules">Who is eligible, written as domain filters on the target registry.</step>
+            <step title="6. Define entitlement rules">How much each beneficiary receives, with a multiplier if needed.</step>
+            <step title="7. Configure approval stages">Stages and approving groups for Enrolment and for Disbursement.</step>
+            <step title="8. Set verification requirements">How many verifications are needed, and whether lists auto-approve.</step>
+            <step title="9. Set the program Active and create the first enrolment cycle">Then follow the Enrolment guides.</step>
+            <need>Program Administration rights and the program design (target group, benefit, amounts, approvers).</need>
+            <next>Start with 'Create a transfer type'.</next>
+            <issue>A cycle cannot start: check that the program has transfer types, at least one rule and approval stages for that cycle type.</issue>
+            <related>create-benefit-code</related>
+            <related>create-program</related>
+        </guide>
+
+        <guide id="create-benefit-code" category="setup" title="Create a transfer type" roles="Transfer type editors">
+            <summary>A transfer type names the thing a program delivers, such as a digital cash transfer or a food commodity.</summary>
+            <step title="Open the form">Go to Transfer Types and select + Create transfer type.</step>
+            <step title="Enter the mnemonic">A short unique code, for example CASH-MONTHLY.</step>
+            <step title="Choose the benefit type">Cash (Digital), Cash (Physical), Commodity, Service or Combination.</step>
+            <step title="Set the measurement unit">For cash types enter the currency (for example NGN). For commodities enter the unit, such as kg.</step>
+            <step title="Set decimal places">How many decimals are allowed in quantities.</step>
+            <step title="Add a description and save">Use Edit later to change a code.</step>
+            <need>Transfer type editor rights.</need>
+            <next>Create a sponsor bank, then add the transfer type to a program.</next>
+            <issue>Cannot save: cash types need a measurement unit.</issue>
+            <issue>Code not offered in the program: confirm it was saved.</issue>
+            <related>create-sponsor-bank</related>
+            <related>create-program</related>
+        </guide>
+
+        <guide id="create-sponsor-bank" category="setup" title="Create a sponsor bank" roles="Service provider / warehouse editors">
+            <summary>A sponsor bank holds the funds for disbursement. It is registered as a warehouse flagged as a sponsor bank.</summary>
+            <step title="Open the form">Master Data &gt; Sponsor Banks &gt; + Create sponsor bank.</step>
+            <step title="Enter bank details">Name and mnemonic.</step>
+            <step title="Add administrator details">Name, email and mobile of the bank contact.</step>
+            <step title="Link program transfer types">Add the program transfer types the bank serves.</step>
+            <step title="Save and check the link">Make sure the bank is tied to the right program before disbursing.</step>
+            <need>Bank name, administrator contact, and the transfer types it will fund.</need>
+            <next>Create or open the program and confirm its transfer types.</next>
+            <issue>Funds are reported as unavailable later: check the sponsor bank is linked to the correct program transfer type.</issue>
+            <related>create-benefit-code</related>
+            <related>track-payments</related>
+        </guide>
+
+        <guide id="create-program" category="setup" title="Create and configure a program" roles="Program administrators">
+            <summary>A program is the top-level object that cycles, rules and approvals hang from.</summary>
+            <step title="Open Programs">Select Create.</step>
+            <step title="Identity">Program Mnemonic, Description, Target Registry (for example households or farmers) and Program Status: Active, Paused or Closed.</step>
+            <step title="Frequencies">Enrolment and disbursement frequency: Daily, Weekly, Fortnightly, Monthly, BiMonthly, Quarterly, SemiAnnually, Annually or OnDemand. Tick On-Demand Cycle Allowed to start cycles outside the schedule.</step>
+            <step title="Beneficiary list choice">Latest Always uses the newest approved list. Labeled uses a specific list you pin.</step>
+            <step title="Service providers">Tick Service Providers required if benefits must be collected from named agencies and warehouses. Leave unticked to allow collection anywhere in the country.</step>
+            <step title="Transfer types">Add the transfer types the program delivers.</step>
+            <step title="Save">Then continue with rules, approval stages and verification.</step>
+            <need>The program design and existing transfer types.</need>
+            <next>Define eligibility rules.</next>
+            <issue>The target registry cannot be changed safely once rules exist, because rules are written against it.</issue>
+            <related>configure-eligibility-rules</related>
+            <related>configure-entitlement-rules</related>
+            <related>configure-approval-workflow</related>
+        </guide>
+
+        <guide id="configure-eligibility-rules" category="setup" title="Configure eligibility rules" roles="Program administrators">
+            <summary>Eligibility rules decide which registry records enter an enrolment list.</summary>
+            <step title="Open the program &gt; Eligibility Rules">Add a rule.</step>
+            <step title="Name it">Give a mnemonic, description and rule number. Rules run in rule-number order.</step>
+            <step title="Build the domain">Choose fields of the target registry and conditions, for example household size &gt; 4 and state = Kano.</step>
+            <step title="Choose the set operator">NONE for the first rule. Then UNION to add people, INTERSECT to keep only those matching both, or EXCEPT to remove people.</step>
+            <step title="Save">PBMS generates the query from your domain.</step>
+            <need>Clear written eligibility criteria and the registry fields they depend on.</need>
+            <next>Define entitlement rules.</next>
+            <issue>Empty list after processing: rules too strict, or INTERSECT/EXCEPT used where UNION was intended.</issue>
+            <issue>Field not offered: it does not exist on the target registry.</issue>
+            <related>configure-entitlement-rules</related>
+            <related>create-enrolment-list</related>
+        </guide>
+
+        <guide id="configure-entitlement-rules" category="setup" title="Configure entitlement rules" roles="Program administrators">
+            <summary>Entitlement rules decide how much each eligible beneficiary receives.</summary>
+            <step title="Open the program &gt; Entitlement Rules">Add a rule.</step>
+            <step title="Choose the transfer type">Decimal places and unit are filled from the code.</step>
+            <step title="Set the quantity">The base amount per beneficiary.</step>
+            <step title="Optional multiplier">Multiply the quantity by a registry field, for example number of children.</step>
+            <step title="Build the domain">Which beneficiaries this rule applies to.</step>
+            <step title="Save">Rules are applied when a disbursement list is calculated.</step>
+            <need>Approved benefit amounts and the transfer types.</need>
+            <next>Configure approval stages.</next>
+            <issue>Beneficiary receives nothing: no entitlement rule matches them.</issue>
+            <issue>Amount looks wrong: check quantity, multiplier and decimal places.</issue>
+            <related>configure-approval-workflow</related>
+            <related>create-disbursement-list</related>
+        </guide>
+
+        <guide id="configure-approval-workflow" category="setup" title="Configure approval stages and verification" roles="Program administrators">
+            <summary>Define who must approve each list, in what order, and how many verifications are required first.</summary>
+            <step title="Open the program &gt; workflow stages">Stages are set separately for Enrolment and Disbursement.</step>
+            <step title="Add stages">Each stage has a number, a name and an Approval Group. Only members of that group can approve it. Stage numbers and names must be unique.</step>
+            <step title="Order matters">A list moves from stage 1 to the last stage. The last approval completes the list.</step>
+            <step title="Verifications required">Set the minimum verifications before a list may be approved, for enrolment and for disbursement.</step>
+            <step title="Auto approve">If verifications required is 0 and Auto approve is ticked, lists are approved as soon as they are created.</step>
+            <need>The approval chain agreed by the program and the groups created for each stage.</need>
+            <next>The program is ready. Create the first enrolment cycle.</next>
+            <issue>List stuck: nobody holds the group of the current stage.</issue>
+            <issue>Approve button missing: you are not in the stage's group.</issue>
+            <related>use-approval-queue</related>
+            <related>verify-list</related>
+            <related>create-enrolment-cycle</related>
+        </guide>
+
+        <!-- ============================== Enrolment -->
+
+        <guide id="enrolment-overview" category="enrolment" title="Enrolment workflow overview" roles="Enrolment operation, verification, approval">
+            <summary>Each enrolment cycle produces one approved list of beneficiaries for the program.</summary>
+            <chip>Create cycle</chip>
+            <chip>Create list</chip>
+            <chip>Eligibility runs</chip>
+            <chip>Review</chip>
+            <chip>Verify</chip>
+            <chip>Approve stages</chip>
+            <chip>Approved</chip>
+            <step title="Create cycle">Enrolment Cycles &gt; Create New Cycle.</step>
+            <step title="Create list">Inside the cycle, Create New List starts a version.</step>
+            <step title="Eligibility runs">PBMS applies the eligibility rules in the background. Status moves pending &gt; processing &gt; complete (or failed).</step>
+            <step title="Review and verify">Check statistics and beneficiaries, then record verifications.</step>
+            <step title="Approve">Each stage's group approves in order. A rejection returns the list; create a new version to try again.</step>
+            <step title="Approved">The cycle is approved for enrolment and its list can feed disbursement.</step>
+            <need>A configured program.</need>
+            <next>Create an enrolment cycle.</next>
+            <issue>Only one work-in-progress list is allowed per cycle. Finish or reject it before creating another.</issue>
+            <related>create-enrolment-cycle</related>
+            <related>create-enrolment-list</related>
+            <related>verify-list</related>
+        </guide>
+
+        <guide id="create-enrolment-cycle" category="enrolment" title="Create an enrolment cycle" roles="Enrolment operation">
+            <summary>A cycle is one enrolment round for a program.</summary>
+            <step title="Open Enrolment Cycles">Programs are listed with their current cycle, version, stage and status.</step>
+            <step title="Create New Cycle">Use the button on the program row. The cycle number is assigned automatically.</step>
+            <step title="Confirm the program and cycle number">Check them in the wizard.</step>
+            <step title="Set dates">Enrolment start and end, and the disbursement window, where required.</step>
+            <step title="Create">Use View on the program to open its cycles.</step>
+            <need>The program is Active, and its previous cycle is complete (unless on-demand cycles are allowed).</need>
+            <next>Open the cycle and create the enrolment list.</next>
+            <issue>Create New Cycle is unavailable: an earlier cycle is not finished, the program is not Active, or you lack the role.</issue>
+            <related>create-enrolment-list</related>
+        </guide>
+
+        <guide id="create-enrolment-list" category="enrolment" title="Create an enrolment list" roles="Enrolment operation">
+            <summary>Generate the beneficiary list for a cycle by running the program's eligibility rules.</summary>
+            <step title="Open the cycle">Enrolment Cycles &gt; View &gt; open the cycle.</step>
+            <step title="Create New List">Available when the cycle can take a new version. Each list gets a version number.</step>
+            <step title="Wait for eligibility to finish">Use refresh. Eligibility status shows pending, processing, complete or failed.</step>
+            <step title="Open the summary">When complete, review counts, rule results and the beneficiaries tab.</step>
+            <need>Eligibility rules on the program.</need>
+            <next>Verify the list.</next>
+            <issue>Status failed: note the error code shown, fix the rule or data, and create a new list.</issue>
+            <issue>Create New List disabled: a list is already in progress for this cycle.</issue>
+            <related>verify-list</related>
+            <related>configure-eligibility-rules</related>
+        </guide>
+
+        <guide id="verify-list" category="enrolment" title="Verify a beneficiary list" roles="Enrolment or Disbursement verification">
+            <summary>Record that a person checked the list. Programs can require a minimum number of verifications before approval.</summary>
+            <step title="Open the list summary">From the cycle, open the list's summary screen.</step>
+            <step title="Review">Check totals, rule outcomes and a sample of beneficiaries.</step>
+            <step title="Add a verification">Enter a comment, which is required. It is saved with your name and the time.</step>
+            <step title="Attach evidence if asked">Documents can be attached to the verification.</step>
+            <step title="Repeat as required">Approval stays blocked until the program's minimum is met.</step>
+            <need>The list has finished processing, and you hold a verification role.</need>
+            <next>Send the list to approval.</next>
+            <issue>Cannot submit: the comment is empty.</issue>
+            <issue>Approval still blocked: the number of verifications is below the program minimum.</issue>
+            <related>use-approval-queue</related>
+            <related>configure-approval-workflow</related>
+        </guide>
+
+        <!-- ============================== Disbursement -->
+
+        <guide id="disbursement-overview" category="disbursement" title="Disbursement workflow overview" roles="Disbursement operation, verification, approval">
+            <summary>A disbursement cycle turns an approved enrolment into payable amounts and sends them for payment.</summary>
+            <chip>Create cycle</chip>
+            <chip>Create list</chip>
+            <chip>Eligibility</chip>
+            <chip>Priority</chip>
+            <chip>Entitlement</chip>
+            <chip>Verify</chip>
+            <chip>Approve</chip>
+            <chip>Envelope &amp; batches</chip>
+            <step title="Create cycle">Disbursement Cycles &gt; Create New Cycle. The schedule date follows the program frequency.</step>
+            <step title="Create list">Start a version for the cycle.</step>
+            <step title="Processing">PBMS re-checks eligibility, applies priority rules, and calculates each beneficiary's entitlement.</step>
+            <step title="Verify and approve">Same pattern as enrolment, using the disbursement stages.</step>
+            <step title="Payment set-up">On final approval PBMS creates the disbursement envelope and batches. Their status is shown in the cycle.</step>
+            <need>An approved enrolment and configured entitlement rules.</need>
+            <next>Create a disbursement cycle.</next>
+            <issue>Envelope or batch status failed: see 'Track payments and fix failures'.</issue>
+            <related>create-disbursement-cycle</related>
+            <related>create-disbursement-list</related>
+            <related>track-payments</related>
+        </guide>
+
+        <guide id="create-disbursement-cycle" category="disbursement" title="Create a disbursement cycle" roles="Disbursement operation">
+            <summary>Start a payment round for a program.</summary>
+            <step title="Open Disbursement Cycles">Find the program.</step>
+            <step title="Create New Cycle">The number and scheduled date are assigned from the program settings.</step>
+            <step title="Confirm and create">Then open the cycle with View.</step>
+            <need>Program is Active, with entitlement rules and an approved enrolment.</need>
+            <next>Create the disbursement list.</next>
+            <issue>Not allowed: the previous cycle is unfinished, or on-demand cycles are not enabled.</issue>
+            <related>create-disbursement-list</related>
+        </guide>
+
+        <guide id="create-disbursement-list" category="disbursement" title="Create a disbursement list and calculate entitlements" roles="Disbursement operation">
+            <summary>Build the list of who is paid how much, including optional priority ordering.</summary>
+            <step title="Open the cycle">Then Create New List.</step>
+            <step title="Optional priority rule">A priority rule orders or restricts beneficiaries for this cycle using a domain, for example prioritising the most vulnerable when funds are limited.</step>
+            <step title="Wait for processing">Eligibility status then Entitlement status move pending &gt; processing &gt; complete.</step>
+            <step title="Review the summary">Check beneficiary count, total quantity per transfer type and the beneficiaries tab.</step>
+            <need>Entitlement rules and an approved enrolment.</need>
+            <next>Verify and approve the list.</next>
+            <issue>Entitlement failed: note the error code, correct the rule, and create a new list.</issue>
+            <issue>Totals exceed available funds: tighten the priority rule or revise the rule quantity.</issue>
+            <related>verify-list</related>
+            <related>configure-entitlement-rules</related>
+        </guide>
+
+        <guide id="track-payments" category="disbursement" title="Track payments and fix failures" roles="Disbursement operation, administrators">
+            <summary>After final approval PBMS creates an envelope and batches and reports funding, dispatch and reconciliation.</summary>
+            <step title="Open the cycle summary">Use the envelope and batch summary sections.</step>
+            <step title="Envelope">Shows disbursements declared against received, funds available and funds blocked with the bank, plus the number of attempts and the latest error.</step>
+            <step title="Dispatch and reconciliation">Counts of disbursements shipped, reconciled and reversed.</step>
+            <step title="Notifications">How many warehouses, agencies and beneficiaries were notified, and proofs of delivery received.</step>
+            <step title="By area">The geography breakdown shows beneficiaries and quantity per zone, warehouse and agency.</step>
+            <need>An approved disbursement list.</need>
+            <next>Confirm settlement separately from dispatch before closing the cycle.</next>
+            <issue>Funds not available or blocked: check the sponsor bank balance and its link to the program transfer type.</issue>
+            <issue>Numbers received lower than declared: wait for background processing, refresh, and check the latest error code.</issue>
+            <issue>Still failing after retries: send the record reference and error code to the PBMS administrator.</issue>
+            <related>create-sponsor-bank</related>
+            <related>status-glossary</related>
+        </guide>
+
+        <!-- ============================== Approvals -->
+
+        <guide id="use-approval-queue" category="approvals" title="Review and approve lists in the queue" roles="Stage approvers">
+            <summary>The Approvals screen lists everything waiting for your stage.</summary>
+            <step title="Open Approvals">Each row shows program, cycle, type (enrolment or disbursement), current stage, list number, queued date and number of beneficiaries.</step>
+            <step title="View Details">Open the item and read the program, list, statistics and beneficiaries.</step>
+            <step title="Approve">Moves the list to the next stage, or completes it at the last stage. Give a reason when asked.</step>
+            <step title="Reject">A reason is required. The list is closed and the cycle can start a new version.</step>
+            <step title="Check history">Approval History shows who acted, when, at which stage and why.</step>
+            <need>Membership of the group for the current stage.</need>
+            <next>Approved lists move on automatically.</next>
+            <issue>The item is not in your queue: it is at another stage.</issue>
+            <issue>Approve fails: required verifications are incomplete.</issue>
+            <related>verify-list</related>
+            <related>approval-history</related>
+        </guide>
+
+        <guide id="approval-history" category="approvals" title="Read approval history" roles="All approvers, audit">
+            <summary>A permanent record of every approval and rejection on a list.</summary>
+            <step title="Open the list or the Approval History tab">Entries are shown in time order.</step>
+            <step title="Read each entry">Stage name, decision, user, time and reason.</step>
+            <need>Access to the program.</need>
+            <next>Use it to confirm who approved before payment.</next>
+            <issue>Entry missing: the stage has not yet been actioned.</issue>
+            <related>use-approval-queue</related>
+        </guide>
+
+        <!-- ============================== Reference -->
+
+        <guide id="end-to-end-workflow" category="reference" title="End-to-end workflow at a glance" roles="All staff">
+            <summary>The full path from setup to payment, with who does what.</summary>
+            <chip>Setup</chip>
+            <chip>Enrolment</chip>
+            <chip>Approve</chip>
+            <chip>Disbursement</chip>
+            <chip>Approve</chip>
+            <chip>Pay</chip>
+            <chip>Reconcile</chip>
+            <step title="Administrator">Transfer types, sponsor banks, program, rules, stages, verification.</step>
+            <step title="Enrolment operator">Creates the cycle and list.</step>
+            <step title="Verifier">Checks the list and records verifications.</step>
+            <step title="Stage approvers">Approve in stage order from the Approvals queue.</step>
+            <step title="Disbursement operator">Creates the disbursement cycle and list.</step>
+            <step title="Verifier and approvers">Repeat verification and approval for disbursement.</step>
+            <step title="System">Creates the envelope and batches, then reports funding, dispatch and reconciliation.</step>
+            <need>See each stage's guide.</need>
+            <next>Follow the guide for your step.</next>
+            <issue>Not sure where something is: open its status in the Cycle screen, which shows stage and status.</issue>
+            <related>setup-checklist</related>
+            <related>enrolment-overview</related>
+            <related>disbursement-overview</related>
+        </guide>
+
+        <guide id="status-glossary" category="reference" title="Statuses and what they mean" roles="All staff">
+            <summary>The words you will see on lists and cycles.</summary>
+            <step title="pending">Waiting for the background job to start.</step>
+            <step title="processing">The background job is running. Refresh to see progress.</step>
+            <step title="complete">Finished successfully.</step>
+            <step title="failed">The job stopped. See the latest error code and number of attempts.</step>
+            <step title="not applicable">This step does not apply yet.</step>
+            <step title="Pending / Approved / Rejected">Approval status of a list at its current stage.</step>
+            <step title="Active / Paused / Closed">Program status. Only Active programs should run new cycles.</step>
+            <need>None.</need>
+            <next>Use with the cycle screens.</next>
+            <issue>Stuck on pending or processing for long: refresh, then contact the administrator, because the background service may be stopped.</issue>
+            <related>troubleshooting</related>
+        </guide>
+
+        <guide id="troubleshooting" category="reference" title="Troubleshooting" roles="All staff">
+            <summary>Common problems and the first thing to check.</summary>
+            <step title="Menu or button missing">You lack the group. Ask the administrator.</step>
+            <step title="Cannot create a cycle or list">An earlier cycle or a list is still in progress, or the program is not Active.</step>
+            <step title="Eligibility or entitlement failed">Read the error code, correct the rule or data, then create a new list.</step>
+            <step title="Approval blocked">Required verifications are not complete, or the list is at a different stage.</step>
+            <step title="Numbers not updating">Refresh the cycle. Background tasks update asynchronously.</step>
+            <step title="Escalate">Send the program, cycle, list number, error code and a screenshot to the PBMS administrator.</step>
+            <need>The record reference and the message shown.</need>
+            <next>Retry after correcting the cause.</next>
+            <related>status-glossary</related>
+            <related>roles-and-permissions</related>
+        </guide>
+    </t>
+</templates>

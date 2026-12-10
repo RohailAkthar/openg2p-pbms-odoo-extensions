@@ -2,7 +2,10 @@
 import {Component, useState} from "@odoo/owl";
 import {registry} from "@web/core/registry";
 import {useService} from "@web/core/utils/hooks";
-import {CATEGORIES, GUIDES} from "./guides_data";
+import {getLibrary} from "./guides_loader";
+
+// Content comes from static/src/xml/guides_content.xml (bundled with the page; no server call).
+const lib = () => getLibrary();
 
 class PbmsKnowledge extends Component {
     static template = "pbms_knowledge.Knowledge";
@@ -13,7 +16,7 @@ class PbmsKnowledge extends Component {
         const hash = this.router.current.hash || {};
         // A guide can be requested by action params (Help button / (i) icons) or by the URL (&guide=...).
         const params = (this.props.action && this.props.action.params) || {};
-        const first = GUIDES.find((g) => g.id === (params.guide || hash.guide)) || null;
+        const first = lib().GUIDES.find((g) => g.id === (params.guide || hash.guide)) || null;
         this.state = useState({
             query: "",
             guideId: first ? first.id : null,
@@ -23,24 +26,24 @@ class PbmsKnowledge extends Component {
     }
 
     get categories() {
-        return CATEGORIES;
+        return lib().CATEGORIES;
     }
 
     get guide() {
-        return GUIDES.find((g) => g.id === this.state.guideId) || null;
+        return lib().GUIDES.find((g) => g.id === this.state.guideId) || null;
     }
 
     get category() {
         const g = this.guide;
-        return g ? CATEGORIES.find((c) => c.id === g.category) : null;
+        return g ? lib().CATEGORIES.find((c) => c.id === g.category) : null;
     }
 
     get filtered() {
         const q = this.state.query.trim().toLowerCase();
         if (!q) {
-            return GUIDES;
+            return lib().GUIDES;
         }
-        return GUIDES.filter((g) => {
+        return lib().GUIDES.filter((g) => {
             const hay = [
                 g.title,
                 g.summary,
@@ -64,7 +67,7 @@ class PbmsKnowledge extends Component {
 
     get related() {
         const g = this.guide;
-        return g ? (g.related || []).map((id) => GUIDES.find((x) => x.id === id)).filter(Boolean) : [];
+        return g ? (g.related || []).map((id) => lib().GUIDES.find((x) => x.id === id)).filter(Boolean) : [];
     }
 
     get neighbours() {
@@ -72,12 +75,12 @@ class PbmsKnowledge extends Component {
         if (!g) {
             return {prev: null, next: null};
         }
-        const i = GUIDES.indexOf(g);
-        return {prev: GUIDES[i - 1] || null, next: GUIDES[i + 1] || null};
+        const i = lib().GUIDES.indexOf(g);
+        return {prev: lib().GUIDES[i - 1] || null, next: lib().GUIDES[i + 1] || null};
     }
 
     countOf(cat) {
-        return GUIDES.filter((g) => g.category === cat.id).length;
+        return lib().GUIDES.filter((g) => g.category === cat.id).length;
     }
 
     open(id) {
