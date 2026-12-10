@@ -16,3 +16,5 @@ from . import enrolment_auto_approval
 from . import program_status_rules
 from . import beneficiary_export
 from . import payment_status
+
+from . import disbursement_cycle_name
