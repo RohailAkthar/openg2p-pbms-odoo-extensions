@@ -1,15 +1,20 @@
 {
     "name": "PBMS Analytics",
     "category": "G2P",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "summary": "Analytics dashboard for PBMS, visible to System Administration",
     "description": """
-Analytics page in the PBMS WORKSPACE sidebar: headline figures, disbursement trends,
-payment outcome, beneficiaries by programme, G2P Bridge payment pipeline and batch processing.
+Leadership Analytics page in the PBMS WORKSPACE sidebar, filterable by programme: beneficiaries
+enrolled, paid this cycle, paid out this year, not reached (no bank account), payments by month,
+latest-cycle outcome, and a status line per active programme. Digital cash payments only.
 
-The menu and the page are limited to OpenG2P PBMS > System Administration.
-This first version shows sample data (marked "Sample data" on the page); see
-static/src/js/sample_data.js. Live figures will replace it in a later version.
+The menu and the page are limited to OpenG2P PBMS > System Administration (checked again on the
+server before any figure is returned).
+
+Live figures (models/analytics.py): programmes and enrolment counts from PBMS; cycle outcome and
+monthly payments read-only from the G2P Bridge database, using the same NSIPA_BRIDGE_DB_*
+connection as View Payments. Without that connection the page says payment figures are
+unavailable and the PBMS figures still show.
 """,
     "author": "OpenG2P / Nigeria Social Protection",
     "website": "https://openg2p.org",
@@ -19,7 +24,6 @@ static/src/js/sample_data.js. Live figures will replace it in a later version.
     "assets": {
         "web.assets_backend": [
             "pbms_analytics/static/src/scss/analytics.scss",
-            "pbms_analytics/static/src/js/sample_data.js",
             "pbms_analytics/static/src/js/analytics.js",
             "pbms_analytics/static/src/xml/analytics.xml",
         ],

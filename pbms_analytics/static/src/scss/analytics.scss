@@ -1,4 +1,4 @@
-// PBMS Analytics page: same look as the MBR analytics page (cream page, white cards with a green top edge).
+// PBMS Analytics page: leadership overview (cream page, white cards with a green top edge).
 $pba-bg: #f3f0e4;
 $pba-card-border: #e3e0d4;
 $pba-green: #3b8758;
@@ -27,14 +27,51 @@ $pba-grid: #dcdfd6;
     h1 { font-size: 30px; font-weight: 700; margin: 0 0 6px; color: $pba-text; letter-spacing: -0.01em; }
     h3 { font-size: 18px; font-weight: 700; margin: 0; color: $pba-text; }
 
-    .pba_meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; font-size: 15px; color: $pba-muted; }
+    .pba_head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .pba_meta { margin: 0; font-size: 15px; color: $pba-muted; }
     .pba_badge { background: #f6e7c4; color: #7a5a12; font-weight: 600; font-size: 13px; padding: 2px 10px; border-radius: 6px; }
+    .pba_bridge_msg { align-self: flex-start; margin: 0; padding: 6px 12px; }
+    .pba_msg { color: $pba-muted; font-size: 14px; margin: 8px 0; }
+    .pba_muted { color: $pba-muted; }
+
+    .pba_refresh {
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: 40px; padding: 0 16px; border: 1px solid #cfd7cf; border-radius: 999px;
+        background: #fff; color: $pba-text; font-size: 14px; font-weight: 600; cursor: pointer;
+        svg { color: $pba-green; }
+        &:hover:not(:disabled) { border-color: $pba-green; }
+        &:focus-visible { outline: 2px solid $pba-green; outline-offset: 2px; }
+        &:disabled { cursor: default; opacity: 0.7; }
+    }
+
+    // Programme filter
+    .pba_filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .pba_filter_label { font-size: 13px; font-weight: 600; color: $pba-muted; margin-right: 4px; }
+    .pba_pill {
+        min-height: 40px; padding: 0 16px; border: 1px solid #cfd7cf; border-radius: 999px;
+        background: #fff; color: $pba-text; font-size: 14px; font-weight: 600; cursor: pointer;
+        &:hover { border-color: $pba-green; }
+        &.pba_pill_on { background: #22503a; border-color: #22503a; color: #fff; }
+    }
+
+    .pba_select {
+        min-height: 40px; min-width: 260px; max-width: 100%; padding: 0 44px 0 14px;
+        border: 1px solid #cfd7cf; border-radius: 8px; color: $pba-text;
+        appearance: none; -webkit-appearance: none;
+        background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235f6b64' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center / 16px 16px;
+        font-size: 14px; font-weight: 600; cursor: pointer;
+        &:hover:not(:disabled), &:focus { border-color: $pba-green; outline: none; }
+        &:disabled { cursor: default; opacity: 0.8; }
+    }
 
     // Headline figures
-    .pba_kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
-    .pba_kpi { background: #fff; border: 1px solid $pba-card-border; border-radius: 10px; padding: 18px 22px; min-width: 0; }
-    .pba_kpi_label { font-size: 15px; color: #4a5650; }
+    .pba_kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .pba_kpi { background: #fff; border: 1px solid $pba-card-border; border-radius: 12px; padding: 20px 22px; min-width: 0; }
+    .pba_kpi_label { font-size: 13px; font-weight: 600; color: $pba-muted; }
     .pba_kpi_value { font-size: 32px; font-weight: 700; margin-top: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; color: $pba-text; }
+    .pba_kpi_note { font-size: 13px; color: $pba-muted; }
+    .pba_kpi_bar { height: 8px; background: #e6ece6; border-radius: 4px; margin-top: 14px; overflow: hidden;
+        > div { height: 8px; background: $pba-green; } }
 
     // Cards and rows
     .pba_row { display: flex; flex-wrap: wrap; gap: 16px; }
@@ -43,56 +80,47 @@ $pba-grid: #dcdfd6;
         border: 1px solid $pba-card-border;
         border-top: 4px solid $pba-green;
         border-radius: 10px;
-        padding: 20px 24px 16px;
+        padding: 20px 24px;
         min-width: 0;
         display: flex;
         flex-direction: column;
     }
-    .pba_w2 { flex: 2 1 520px; }
-    .pba_w1 { flex: 1 1 300px; }
-    .pba_wh { flex: 1 1 420px; }
-    .pba_sub { font-size: 15px; color: $pba-muted; margin: 6px 0 16px; }
-    .pba_src { margin-top: auto; padding-top: 14px; border-top: 1px solid $pba-rule; font-size: 14px; color: $pba-muted; }
-    .pba_chart { margin-bottom: 16px; }
-    .pba_msg { color: $pba-muted; font-size: 14px; margin: 8px 0; }
+    .pba_w2 { flex: 2 1 560px; }
+    .pba_w1 { flex: 1 1 340px; }
+    .pba_sub { font-size: 14px; color: $pba-muted; margin: 6px 0 16px; }
 
     // SVG text
-    svg text { font-size: 13px; fill: $pba-muted; font-variant-numeric: tabular-nums; }
-    svg text.pba_strong { font-weight: 700; fill: $pba-text; }
+    svg text { font-size: 12px; fill: $pba-muted; font-variant-numeric: tabular-nums; }
+    svg text.pba_strong { font-weight: 700; fill: $pba-text; font-size: 13px; }
     svg text.pba_big { font-size: 28px; font-weight: 700; fill: $pba-text; }
-    svg text.pba_ringv { font-size: 20px; font-weight: 700; fill: $pba-text; }
     .pba_grid { stroke: $pba-grid; stroke-dasharray: 2 4; }
     .pba_svg { display: block; width: 100%; height: auto; overflow: visible; }
 
-    // Legends
-    .pba_legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: #3d4a43; margin: 0 0 12px; }
-    .pba_legend_v { display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: $pba-text-2; margin-top: 22px; font-variant-numeric: tabular-nums; }
-    .pba_sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+    // Donut and legend
+    .pba_donut { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .pba_donut_svg { width: 100%; max-width: 200px; height: auto; display: block; }
+    .pba_legend_v { align-self: stretch; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: $pba-text-2; font-variant-numeric: tabular-nums; }
+    .pba_legend_row { display: flex; align-items: center; gap: 8px; }
+    .pba_legend_l { flex: 1; }
+    .pba_sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; }
 
-    // Donut
-    .pba_donut { display: flex; flex-direction: column; align-items: center; }
-    .pba_donut_svg { width: 100%; max-width: 220px; height: auto; display: block; }
-    .pba_donut .pba_legend_v { align-self: stretch; }
-
-    // Horizontal bars
-    .pba_hbars { display: flex; flex-direction: column; gap: 10px; }
-    .pba_hrow { display: grid; grid-template-columns: minmax(140px, 30%) 1fr; align-items: center; gap: 14px; }
-    .pba_hlabel { text-align: right; font-size: 14px; color: $pba-text-2; }
-    .pba_htrack { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .pba_hfill { height: 24px; border-radius: 3px; min-width: 2px; }
-    .pba_hval { font-size: 13px; color: #3d4a43; white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-    // Rings
-    .pba_rings { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 22px 12px; }
-    .pba_ring { display: flex; flex-direction: column; align-items: center; text-align: center; }
-    .pba_ring_t { font-weight: 700; font-size: 15px; margin-top: 10px; color: $pba-text; }
-    .pba_ring_s { font-size: 14px; color: #4a5650; margin-top: 2px; font-variant-numeric: tabular-nums; }
-
-    // Heatmap
-    .pba_heat { display: grid; grid-template-columns: minmax(120px, auto) repeat(3, minmax(64px, 1fr)); gap: 4px; font-size: 13px; }
-    .pba_heat_h { text-align: center; color: #4a5650; padding: 4px 0 6px; }
-    .pba_heat_r { text-align: right; color: $pba-text-2; padding-right: 10px; align-self: center; font-size: 14px; }
-    .pba_heat_c { text-align: center; padding: 11px 4px; border-radius: 4px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: default; }
+    // Programmes table
+    .pba_table_wrap { overflow-x: auto; }
+    .pba_table { width: 100%; min-width: 680px; border-collapse: separate; border-spacing: 0; font-size: 14px;
+        th { text-align: left; font-size: 12px; font-weight: 600; color: $pba-muted; padding: 10px 12px; border-bottom: 1px solid $pba-rule; }
+        td { padding: 12px; border-bottom: 1px solid $pba-rule; vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: 0; }
+        .pba_num { text-align: right; font-variant-numeric: tabular-nums; }
+        tr.pba_row_on td { background: #eef6f0; }
+        tr.pba_row_off td { opacity: 0.45; }
+    }
+    .pba_prog_name { font-weight: 600; }
+    .pba_prog_cycle { font-size: 12px; color: $pba-muted; }
+    .pba_share { display: flex; align-items: center; gap: 10px; }
+    .pba_share_track { flex: 1; height: 8px; background: #e6ece6; border-radius: 4px; overflow: hidden;
+        > span { display: block; height: 8px; background: $pba-green; } }
+    .pba_share strong { width: 44px; text-align: right; }
+    .pba_chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
 
     // Tooltip
     .pba_tip {
@@ -110,11 +138,6 @@ $pba-grid: #dcdfd6;
         font-variant-numeric: tabular-nums;
     }
     .pba_tip_h { font-weight: 700; color: $pba-text; margin-bottom: 2px; }
-
-    @media (max-width: 640px) {
-        .pba_hrow { grid-template-columns: 1fr; gap: 4px; }
-        .pba_hlabel { text-align: left; }
-    }
 }
 
 // WORKSPACE sidebar icon for Analytics (bar chart), following nsipa_sidebar_icons.scss.
