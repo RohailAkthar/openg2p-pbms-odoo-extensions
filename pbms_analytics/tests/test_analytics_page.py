@@ -256,53 +256,114 @@ class TestAnalyticsData(TransactionCase):
         conn.cursor.return_value.__enter__.return_value = cursor
         return conn, cursor
 
-    def test_map_without_nsr(self):
-        with patch.object(analytics, "_nsr_db_connect", return_value=None):
-            res = self.env["pbms.analytics"]._map_figures([18])
-        self.assertFalse(res["ok"])
-        self.assertIn("NSIPA_NSR_DB_", res["message"])
-        self.assertEqual(res["cycles"], {})
-
     def test_map_counts_households_per_state(self):
         bridge, bridge_cr = self._mock_conn([[
             ("18", "999918", "HH-KANO", True),
+            ("18", "999918", "HH-LAGOS", False),
             ("18", "999918", "HH-NOPOINT", False),
-            ("18", "999918", "HH-MISSING", False),
-            ("18", "999918", "IND-LAGOS", True),    # an individual id: its household's location
+            ("18", "999918", "HH-MISSING", False),  # not in the list read through the Staff Portal API
             ("18", "999918", "HH-SEA", False),
             ("18", "999917", "HH-KANO", False),
         ]])
-        nsr, nsr_cr = self._mock_conn([
-            # households
-            [("HH-KANO", 12.0, 8.52), ("HH-NOPOINT", None, None), ("HH-SEA", 4.2, 8.4)],
-            # individuals, for the ids no household gave a location for
-            [("IND-LAGOS", 6.38, 3.10)],             # just off the Lagos coast: the nearest-state rule
-        ])
+        states = {
+            "999918": {"HH-KANO": "Kano", "HH-LAGOS": "Lagos", "HH-NOPOINT": None, "HH-SEA": ""},
+            "999917": {"HH-KANO": "Kano"},
+        }
         with patch.object(analytics, "_bridge_db_connect", return_value=bridge), \
-                patch.object(analytics, "_nsr_db_connect", return_value=nsr):
+                patch.object(analytics.PbmsAnalytics, "_cycle_household_states", return_value=states) as lookup:
             res = self.env["pbms.analytics"]._map_figures([18])
         self.assertTrue(res["ok"], res["message"])
         self.assertEqual(res["cycles"]["18"]["999918"], {
-            "states": {"Kano": {"due": 1, "paid": 1}, "Lagos": {"due": 1, "paid": 1}},
+            "states": {"Kano": {"due": 1, "paid": 1}, "Lagos": {"due": 1, "paid": 0}},
             "notLocated": 2, "outside": 1,
         })
         self.assertEqual(res["cycles"]["18"]["999917"]["states"], {"Kano": {"due": 1, "paid": 0}})
+        self.assertEqual(lookup.call_args.args[0], {"999918", "999917"})
         self.assertEqual(bridge_cr.execute.call_args.args[1], {"benefit_type": "CASH_DIGITAL", "programs": ["18"]})
-        individual_ids = nsr_cr.execute.call_args_list[1].args[1]["ids"]
-        self.assertEqual(sorted(individual_ids), ["HH-MISSING", "HH-NOPOINT", "IND-LAGOS"])
         bridge.close.assert_called_once()
-        nsr.close.assert_called_once()
+
+    def test_list_states_from_coordinates(self):
+        lst = MagicMock(beneficiary_list_id="list-uuid-1", eligibility_process_status="complete")
+        households = [
+            {"internal_record_id": "HH-KANO", "latitude": 12.0001, "longitude": 8.5249},
+            {"internal_record_id": "HH-LAGOS", "latitude": 6.38, "longitude": 3.10},    # just off the coast
+            {"internal_record_id": "HH-SEA", "latitude": 4.2, "longitude": 8.4},        # open sea
+            {"internal_record_id": "HH-FAR", "latitude": 51.5, "longitude": -0.1},      # not Nigeria
+            {"internal_record_id": "HH-NONE", "latitude": None, "longitude": None},
+        ]
+        analytics._LIST_STATES.clear()
+        with patch.object(analytics.PbmsAnalytics, "_search_list_households", return_value=households) as search:
+            first = self.env["pbms.analytics"]._list_household_states(lst)
+            again = self.env["pbms.analytics"]._list_household_states(lst)
+        self.assertEqual(first, {"HH-KANO": "Kano", "HH-LAGOS": "Lagos", "HH-SEA": "", "HH-FAR": "", "HH-NONE": None})
+        self.assertIs(again, first)
+        search.assert_called_once()  # a finished list is read once
+        analytics._LIST_STATES.clear()
+
+    def test_staff_portal_search_pages_and_signs(self):
+        self.env["ir.config_parameter"].sudo().set_param("g2p_pbms.staff_portal_api_url", "http://staff-portal")
+        lst = MagicMock(beneficiary_list_id="list-uuid-1")
+        lst.program_id.target_registry = "household"
+
+        def page(n, pages, rows):
+            resp = MagicMock()
+            resp.json.return_value = {
+                "response_header": {"response_status": "SUCCESS"},
+                "response_body": {"pagination_response": {"number_of_items": 3, "number_of_pages": pages},
+                                  "response_payload": {"beneficiary_count": len(rows), "beneficiaries": rows}},
+            }
+            return resp
+        rows1 = [{"internal_record_id": "A", "latitude": 12.0, "longitude": 8.5},
+                 {"internal_record_id": "B", "latitude": None, "longitude": None}]
+        rows2 = [{"internal_record_id": "C", "latitude": 6.5, "longitude": 3.4}]
+        km = type(self.env["keymanager.provider"])
+        with patch.object(analytics.requests, "post", side_effect=[page(1, 2, rows1), page(2, 2, rows2)]) as post, \
+                patch.object(km, "jwt_sign_keymanager", return_value="signed"):
+            got = self.env["pbms.analytics"]._search_list_households(lst)
+        self.assertEqual([h["internal_record_id"] for h in got], ["A", "B", "C"])
+        self.assertEqual(post.call_count, 2)
+        call = post.call_args_list[1]
+        self.assertEqual(call.args[0], "http://staff-portal/search_beneficiaries")
+        self.assertEqual(call.kwargs["headers"]["Signature"], "signed")
+        body = call.kwargs["json"]["request_body"]
+        self.assertEqual(body["pagination_request"]["current_page"], 2)
+        self.assertEqual(body["request_payload"], {"beneficiary_list_id": "list-uuid-1", "target_registry": "household"})
+
+    def test_staff_portal_without_coordinates_is_reported(self):
+        self.env["ir.config_parameter"].sudo().set_param("g2p_pbms.staff_portal_api_url", "http://staff-portal")
+        lst = MagicMock(beneficiary_list_id="list-uuid-1")
+        lst.program_id.target_registry = "household"
+        resp = MagicMock()
+        resp.json.return_value = {"response_header": {"response_status": "SUCCESS"}, "response_body": {
+            "pagination_response": {"number_of_pages": 1},
+            "response_payload": {"beneficiaries": [{"internal_record_id": "A", "household_head_name": "X"}]}}}
+        km = type(self.env["keymanager.provider"])
+        with patch.object(analytics.requests, "post", return_value=resp), \
+                patch.object(km, "jwt_sign_keymanager", return_value=None):
+            with self.assertRaisesRegex(RuntimeError, "does not return household coordinates"):
+                self.env["pbms.analytics"]._search_list_households(lst)
+
+    def test_staff_portal_deadline_makes_map_unavailable(self):
+        self.env["ir.config_parameter"].sudo().set_param("g2p_pbms.staff_portal_api_url", "http://staff-portal")
+        lst = MagicMock(beneficiary_list_id="list-uuid-1")
+        lst.program_id.target_registry = "household"
+        with patch.object(analytics.requests, "post") as post:
+            with self.assertRaisesRegex(RuntimeError, "took too long"):
+                self.env["pbms.analytics"]._search_list_households(lst, deadline=analytics.time.monotonic() - 1)
+        post.assert_not_called()
+
+    def test_map_without_staff_portal_url(self):
+        self.env["ir.config_parameter"].sudo().set_param("g2p_pbms.staff_portal_api_url", False)
+        with self.assertRaisesRegex(RuntimeError, "Staff Portal API URL is not set"):
+            self.env["pbms.analytics"]._search_list_households(MagicMock())
 
     def test_map_read_error_is_reported_not_raised(self):
-        nsr, _cr = self._mock_conn([])
         bridge = MagicMock()
         bridge.cursor.return_value.__enter__.return_value.execute.side_effect = Exception("relation does not exist")
-        with patch.object(analytics, "_bridge_db_connect", return_value=bridge), \
-                patch.object(analytics, "_nsr_db_connect", return_value=nsr):
+        with patch.object(analytics, "_bridge_db_connect", return_value=bridge):
             res = self.env["pbms.analytics"]._map_figures([18])
         self.assertFalse(res["ok"])
         self.assertIn("relation does not exist", res["message"])
-        nsr.close.assert_called_once()
 
     def test_state_lookup_matches_nsr(self):
         self.assertEqual(len(nigeria_states.states()), 37)

@@ -17,23 +17,32 @@ G2P Bridge database (read-only session, same connection as View Payments: NSIPA_
   monthly    payments credited per month this year (statement debits not reversed), per programme and in total:
              households paid (distinct beneficiaries) and Naira.
 
-NSR database (read-only session: NSIPA_NSR_DB_* on pbms-odoo)
+Staff Portal API (g2p_pbms.staff_portal_api_url, signed like the beneficiary list screen)
   map        households due a payment per state, for every cycle in history. The Bridge gives each cycle's
-             beneficiary ids (the NSR household internal_record_id, or an individual's, as the Bridge's NSR mapper
-             accepts); the NSR gives their geo-coordinates, read the same way as the NSR's own Analytics map; the
-             state comes from the same Natural Earth borders (nigeria_states.py). Only counts per state leave the
-             server, never a location.
+             beneficiaries and whether they were paid; the cycle's disbursement list, read through the Staff Portal
+             API's /search_beneficiaries (openg2p-bg-task-registry-adapters reads the NSR and returns each
+             household's geo-coordinates), gives where they live; the state comes from the NSR's Natural Earth
+             borders (nigeria_states.py). Only counts per state leave the server, never a location.
 
 If the Bridge database is not configured or cannot be read, the PBMS figures are still returned and the page shows
-the payment figures as unavailable. The same goes for the NSR database and the map. It never falls back to made-up
-numbers.
+the payment figures as unavailable. The same goes for the Staff Portal API and the map. It never falls back to
+made-up numbers.
 """
 
+import json
 import logging
-import os
+import time
+from collections import OrderedDict
 from contextlib import closing
+from datetime import datetime
 
-import psycopg2
+import requests
+from openg2p_bg_task_models.schemas import (
+    BeneficiarySearchRequest,
+    BeneficiarySearchRequestBody,
+    BeneficiarySearchRequestPayload,
+)
+from openg2p_fastapi_common.schemas import G2PPaginationRequest, G2PRequestHeader
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
@@ -43,23 +52,6 @@ from odoo.addons.pbms_theme_nigeria.models.payment_status import _bridge_db_conn
 from . import nigeria_states
 
 _logger = logging.getLogger(__name__)
-
-
-def _nsr_db_connect():
-    """Read-only connection to the NSR (registry) database, or None when not configured."""
-    user = os.environ.get("NSIPA_NSR_DB_USER")
-    password = os.environ.get("NSIPA_NSR_DB_PASSWORD")
-    if not user or not password:
-        return None
-    return psycopg2.connect(
-        host=os.environ.get("NSIPA_NSR_DB_HOST", "commons-postgresql"),
-        port=int(os.environ.get("NSIPA_NSR_DB_PORT", "5432")),
-        dbname=os.environ.get("NSIPA_NSR_DB_NAME", "nsr"),
-        user=user,
-        password=password,
-        connect_timeout=3,
-        options="-c default_transaction_read_only=on -c statement_timeout=30000",
-    )
 
 ACCESS_GROUP = "pbms_rbac_nigeria.group_system_administration"
 BENEFIT_TYPE = "CASH_DIGITAL"
@@ -123,35 +115,15 @@ _MAP_BENEFICIARIES_SQL = """
 """
 
 
-def _lat_lng(table):
-    """A household's [lat, lng] as text, as the NSR's Analytics map reads it (nsr-extension analytics/service.py):
-    the latitude/longitude columns when both are filled, else the first two numbers of `gps` (ODK's
-    "lat lon alt accuracy", or the form's "lat, lng")."""
-    return (
-        f"CASE WHEN NULLIF(btrim({table}.latitude), '') IS NOT NULL AND NULLIF(btrim({table}.longitude), '') IS NOT NULL "
-        f"THEN ARRAY[btrim({table}.latitude), btrim({table}.longitude)] "
-        rf"ELSE regexp_match({table}.gps, '^\s*(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)') END"
-    )
-
-
-# Coordinates rounded to a ~1.1 km grid (2 decimals); CASE, not WHERE, guards the casts.
-_POINT = """
-    SELECT id,
-           CASE WHEN ll[1] ~ '^-?[0-9]+(\\.[0-9]+)?$' THEN round(ll[1]::numeric, 2) END,
-           CASE WHEN ll[2] ~ '^-?[0-9]+(\\.[0-9]+)?$' THEN round(ll[2]::numeric, 2) END
-    FROM raw
-"""
-# The Bridge sends the household id; an individual's id is accepted too (its household's location).
-_NSR_HOUSEHOLD_POINTS_SQL = (
-    "WITH raw AS (SELECT h.internal_record_id AS id, " + _lat_lng("h") + " AS ll "
-    "FROM g2p_register_households h WHERE h.internal_record_id = ANY(%(ids)s))" + _POINT
-)
-_NSR_INDIVIDUAL_POINTS_SQL = (
-    "WITH raw AS (SELECT i.internal_record_id AS id, " + _lat_lng("h") + " AS ll "
-    "FROM g2p_register_individuals i JOIN g2p_register_households h ON h.internal_record_id = i.link_internal_record_id "
-    "WHERE i.internal_record_id = ANY(%(ids)s))" + _POINT
-)
-NSR_BATCH = 5000
+# Staff Portal API paging, and the per-process cache of {household id: state} per finished disbursement list
+# (a finished list never changes, so each Odoo worker reads a list once).
+PAGE_SIZE = 1000
+API_TIMEOUT = 10        # seconds per Staff Portal call, as the other PBMS callers use
+MAP_DEADLINE = 25       # seconds for all calls of one page load, well inside Odoo's request time limit
+LIST_CACHE_SIZE = 50
+_LIST_STATES = OrderedDict()
+NO_LOCATION = None      # household not found, or no usable coordinates
+OUTSIDE = ""            # coordinates nowhere near a state
 
 # Programme status shown in the Programmes table: (key, label). The key picks the colour on the page.
 STATUS_FAILED = ("bad", "Sending to bank failed")
@@ -303,62 +275,129 @@ class PbmsAnalytics(models.AbstractModel):
         """{"ok", "message", "cycles": {program id: {cycle id: {"states": {name: {"due", "paid"}},
         "notLocated", "outside"}}}}. Keyed like "history", so the page follows the programme and cycle filters."""
         result = {"ok": False, "message": "", "cycles": {}}
+        if not program_ids:
+            result["ok"] = True
+            return result
         try:
-            nsr = _nsr_db_connect()
+            bridge = _bridge_db_connect()
+            if bridge is None:
+                raise RuntimeError(_("the G2P Bridge database is not configured"))
+            with closing(bridge), bridge.cursor() as cr:
+                cr.execute(_MAP_BENEFICIARIES_SQL, {
+                    "benefit_type": BENEFIT_TYPE, "programs": [str(p) for p in program_ids],
+                })
+                rows = cr.fetchall()
+            states_by_cycle = self._cycle_household_states(
+                {row[1] for row in rows}, deadline=time.monotonic() + MAP_DEADLINE
+            )
         except Exception as e:
-            _logger.warning("PBMS Analytics: could not connect to the NSR DB: %s", e)
-            result["message"] = _("Map unavailable: the NSR database could not be reached.")
+            _logger.warning("PBMS Analytics: could not read the map figures: %s", e)
+            result["message"] = _("Map unavailable: %s") % e
             return result
-        if nsr is None:
-            result["message"] = _("Map unavailable: the NSR database is not configured (NSIPA_NSR_DB_* on pbms-odoo).")
-            return result
-        with closing(nsr):
-            if not program_ids:
-                result["ok"] = True
-                return result
-            try:
-                bridge = _bridge_db_connect()
-                if bridge is None:
-                    raise RuntimeError("the G2P Bridge database is not configured")
-                with closing(bridge), bridge.cursor() as cr:
-                    cr.execute(_MAP_BENEFICIARIES_SQL, {
-                        "benefit_type": BENEFIT_TYPE, "programs": [str(p) for p in program_ids],
-                    })
-                    rows = cr.fetchall()
-                points = self._nsr_points(nsr, list({row[2] for row in rows}))
-            except Exception as e:
-                _logger.warning("PBMS Analytics: could not read the map figures: %s", e)
-                result["message"] = _("Map unavailable: %s") % e
-                return result
 
-        west, south, east, north = nigeria_states.NIGERIA_BBOX
         cycles = result["cycles"]
         for prog_id, cycle_id, beneficiary_id, paid in rows:
             cell = cycles.setdefault(prog_id, {}).setdefault(cycle_id, {"states": {}, "notLocated": 0, "outside": 0})
-            lat, lng = points.get(beneficiary_id, (None, None))
-            if lat is None or lng is None or not (south <= lat <= north and west <= lng <= east):
+            name = states_by_cycle.get(cycle_id, {}).get(beneficiary_id, NO_LOCATION)
+            if name is NO_LOCATION:
                 cell["notLocated"] += 1
-                continue
-            name = nigeria_states.state_name_at(lat, lng)
-            if name is None:
+            elif name == OUTSIDE:
                 cell["outside"] += 1
-                continue
-            st = cell["states"].setdefault(name, {"due": 0, "paid": 0})
-            st["due"] += 1
-            st["paid"] += 1 if paid else 0
+            else:
+                st = cell["states"].setdefault(name, {"due": 0, "paid": 0})
+                st["due"] += 1
+                st["paid"] += 1 if paid else 0
         result["ok"] = True
         return result
 
     @api.model
-    def _nsr_points(self, conn, ids):
-        """{beneficiary id: (lat, lng)} rounded to ~1.1 km, for the ids the NSR has a usable location for."""
-        points = {}
-        with conn.cursor() as cr:
-            for sql in (_NSR_HOUSEHOLD_POINTS_SQL, _NSR_INDIVIDUAL_POINTS_SQL):
-                missing = [i for i in ids if i not in points]
-                for start in range(0, len(missing), NSR_BATCH):
-                    cr.execute(sql, {"ids": missing[start:start + NSR_BATCH]})
-                    for rid, lat, lng in cr.fetchall():
-                        if lat is not None and lng is not None:
-                            points[rid] = (float(lat), float(lng))
-        return points
+    def _cycle_household_states(self, cycle_ids, deadline=None):
+        """{cycle id: {household id: state name | OUTSIDE | NO_LOCATION}} from the cycles' disbursement lists."""
+        ids = [int(c) for c in cycle_ids if c and str(c).isdigit()]
+        lists = self.env["g2p.beneficiary.list"].sudo().search([("disbursement_cycle_id", "in", ids)]) if ids else []
+        result = {}
+        for lst in lists:
+            result.setdefault(str(lst.disbursement_cycle_id.id), {}).update(
+                self._list_household_states(lst, deadline=deadline)
+            )
+        return result
+
+    @api.model
+    def _list_household_states(self, lst, deadline=None):
+        key = lst.beneficiary_list_id
+        if key in _LIST_STATES:
+            _LIST_STATES.move_to_end(key)
+            return _LIST_STATES[key]
+        west, south, east, north = nigeria_states.NIGERIA_BBOX
+        states = {}
+        for household in self._search_list_households(lst, deadline=deadline):
+            lat, lng = household.get("latitude"), household.get("longitude")
+            if lat is None or lng is None:
+                states[household["internal_record_id"]] = NO_LOCATION
+                continue
+            # Rounded to ~1.1 km before the lookup: the lookup is cached per grid cell.
+            lat, lng = round(float(lat), 2), round(float(lng), 2)
+            name = nigeria_states.state_name_at(lat, lng) if south <= lat <= north and west <= lng <= east else None
+            states[household["internal_record_id"]] = name or OUTSIDE
+        if lst.eligibility_process_status == "complete":
+            _LIST_STATES[key] = states
+            while len(_LIST_STATES) > LIST_CACHE_SIZE:
+                _LIST_STATES.popitem(last=False)
+        return states
+
+    @api.model
+    def _search_list_households(self, lst, deadline=None):
+        """Every household of a beneficiary list, page by page, through the Staff Portal API's /search_beneficiaries.
+        Raises once `deadline` (time.monotonic()) has passed, so a slow Staff Portal makes only the map unavailable."""
+        params = self.env["ir.config_parameter"].sudo()
+        api_url = params.get_param("g2p_pbms.staff_portal_api_url")
+        if not api_url:
+            raise RuntimeError(_("the Staff Portal API URL is not set (General Settings)"))
+        sender_id = params.get_param("g2p_pbms.keymanager_sign_application_id") or ""
+        target_registry = lst.program_id.target_registry or "household"
+        households, page, pages = [], 1, 1
+        while page <= pages:
+            timeout = API_TIMEOUT
+            if deadline is not None:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise RuntimeError(_("the Staff Portal API took too long; try Refresh in a moment"))
+                timeout = min(API_TIMEOUT, left)
+            payload = BeneficiarySearchRequest(
+                request_header=G2PRequestHeader(
+                    sender_app_mnemonic=sender_id,
+                    sender_app_url="",
+                    request_id="pbms-analytics",
+                    request_timestamp=datetime.utcnow().isoformat(),
+                ),
+                request_body=BeneficiarySearchRequestBody(
+                    pagination_request=G2PPaginationRequest(
+                        current_page=page, page_size=PAGE_SIZE, sort_by="internal_record_id asc", search_text="",
+                    ),
+                    request_payload=BeneficiarySearchRequestPayload(
+                        beneficiary_list_id=lst.beneficiary_list_id, target_registry=target_registry,
+                    ),
+                ),
+            ).model_dump(mode="json")
+            signature = self.env["keymanager.provider"].jwt_sign_keymanager(
+                json.dumps(payload, indent=None, separators=(",", ":"), sort_keys=True)
+            )
+            headers = {"content-type": "application/json"}
+            if signature:
+                headers["Signature"] = signature
+            response = requests.post(f"{api_url}/search_beneficiaries", json=payload, headers=headers, timeout=timeout)
+            response.raise_for_status()
+            body = response.json()
+            header = body.get("response_header") or {}
+            if str(header.get("response_status", "")).lower().endswith("error"):
+                raise RuntimeError(_("the Staff Portal API refused the beneficiary search (%s)")
+                                   % (header.get("response_error_code") or "no error code"))
+            res = body.get("response_body") or {}
+            batch = (res.get("response_payload") or {}).get("beneficiaries") or []
+            if batch and "latitude" not in batch[0]:
+                raise RuntimeError(_("the Staff Portal API does not return household coordinates yet "
+                                     "(deploy the updated openg2p-bg-task-registry-adapters)"))
+            households.extend(batch)
+            pages = int((res.get("pagination_response") or {}).get("number_of_pages") or 0)
+            page += 1
+        return households

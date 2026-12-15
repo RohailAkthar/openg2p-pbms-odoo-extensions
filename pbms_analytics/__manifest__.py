@@ -1,7 +1,7 @@
 {
     "name": "PBMS Analytics",
     "category": "G2P",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "summary": "Analytics dashboard for PBMS, visible to System Administration",
     "description": """
 Leadership Analytics page in the PBMS WORKSPACE sidebar, filterable by programme: beneficiaries
@@ -15,10 +15,11 @@ server before any figure is returned).
 Live figures (models/analytics.py): programmes and enrolment counts from PBMS; cycle outcome and
 monthly payments read-only from the G2P Bridge database, using the same NSIPA_BRIDGE_DB_*
 connection as View Payments. Without that connection the page says payment figures are
-unavailable and the PBMS figures still show. The state map reads household geo-coordinates read-only from
-the NSR database (NSIPA_NSR_DB_{HOST,PORT,NAME,USER,PASSWORD} on pbms-odoo) and places them in states with
-the Natural Earth borders in static/src/data/nigeria_states.json, as the NSR's own Analytics map does.
-Only counts per state reach the browser. Without that connection the map says it is unavailable.
+unavailable and the PBMS figures still show. The state map takes each cycle's households from the Bridge
+and their geo-coordinates from the cycle's disbursement list through the Staff Portal API
+(/search_beneficiaries, which needs openg2p-bg-task-registry-adapters with household coordinates), and places
+them in states with the Natural Earth borders in static/src/data/nigeria_states.json, as the NSR's own
+Analytics map does. Only counts per state reach the browser. Without that connection the map says it is unavailable.
 """,
     "author": "OpenG2P / Nigeria Social Protection",
     "website": "https://openg2p.org",
