@@ -5,7 +5,7 @@ from odoo import api
 from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, TransactionCase, tagged
 
-from odoo.addons.pbms_analytics.models import analytics
+from odoo.addons.pbms_analytics.models import analytics, nigeria_states
 
 # Shaped like get_dashboard_data's answer and like prod on 2026-12-10: programme 18 paid through the Bridge,
 # programme 16 never reached it.
@@ -35,6 +35,14 @@ FIXTURE = {
         "all": [{"month": "2026-11", "paid": 90, "amount": 2250000.0}, {"month": "2026-12", "paid": 114, "amount": 6075000.0}],
         "18": [{"month": "2026-11", "paid": 90, "amount": 2250000.0}, {"month": "2026-12", "paid": 114, "amount": 6075000.0}],
     },
+    "map": {
+        "ok": True, "message": "",
+        "cycles": {"18": {
+            "18": {"states": {"Kano": {"due": 120, "paid": 40}, "Lagos": {"due": 90, "paid": 30}, "Kaduna": {"due": 11, "paid": 7}},
+                   "notLocated": 10, "outside": 0},
+            "17": {"states": {"Lagos": {"due": 200, "paid": 70}}, "notLocated": 31, "outside": 0},
+        }},
+    },
 }
 
 WAIT = """
@@ -47,6 +55,7 @@ WAIT = """
     });
     const all = (sel) => [...document.querySelectorAll(sel)];
     const kpi = (i) => all('.pba_kpi_value')[i].textContent.trim();
+    const ranks = () => all('.pba_map_rank li').map((li) => [...li.children].map((c) => c.textContent.trim()).join(' '));
 """
 
 CHECK_RENDERED = WAIT + """
@@ -59,6 +68,14 @@ CHECK_RENDERED = WAIT + """
         if (!(first.pills === 3 && first.rows === 2 && first.donut === 3 && first.trend === 2 && first.enrolled === '462'
               && first.paid === '77' && first.ytd === '₦8.3m' && first.noaccount === '113')) {
             throw new Error('unexpected all-programmes view ' + JSON.stringify(first));
+        }
+        return wait(() => all('.pba_map_svg path').length === 37, 'state map');
+    }).then(() => {
+        const r = ranks();
+        console.log('pba map ' + JSON.stringify(r));
+        if (r.length !== 3 || r[0] !== '1 Kano 120' || r[1] !== '2 Lagos 90' || all('.pba_map_legend span').length !== 4
+            || !document.querySelector('.pba_map_card .pba_sub').textContent.includes('221 of 231')) {
+            throw new Error('unexpected map ' + JSON.stringify(r));
         }
         all('.pba_pill')[1].click();  // programme 16: never reached the Bridge
         return wait(() => kpi(0) === '231' && kpi(1) === '—', 'programme 16 view');
@@ -75,8 +92,9 @@ CHECK_RENDERED = WAIT + """
         const sel = document.querySelector('#pba_cycle');
         sel.value = '17';
         sel.dispatchEvent(new Event('change'));
-        return wait(() => kpi(1) === '80' && document.querySelector('.pba_meta').textContent.includes('Disbursement Cycle 4'),
-                    'past cycle figures');
+        return wait(() => kpi(1) === '80' && document.querySelector('.pba_meta').textContent.includes('Disbursement Cycle 4')
+                          && ranks().length === 1 && ranks()[0] === '1 Lagos 200',
+                    'past cycle figures and map');
     }).then(() => {
         all('.pba_pill')[0].click();  // back to all programmes: latest cycles again, no cycle filter
         return wait(() => kpi(1) === '77' && !document.querySelector('#pba_cycle'), 'all programmes again');
@@ -90,6 +108,10 @@ CHECK_BRIDGE_UNAVAILABLE = WAIT + """
         const msg = document.querySelector('.pba_bridge_msg').textContent;
         if (!msg.includes('Payment figures unavailable') || document.querySelector('.pba_donut_svg')) {
             throw new Error('Bridge unavailable state not shown: ' + msg);
+        }
+        const mapMsg = document.querySelector('.pba_map_card .pba_msg');
+        if (!mapMsg || !mapMsg.textContent.includes('Map unavailable') || document.querySelector('.pba_map_svg')) {
+            throw new Error('map unavailable state not shown');
         }
         console.log('test successful');
     }).catch((e) => console.error(e.message));
@@ -157,6 +179,7 @@ class TestAnalyticsData(TransactionCase):
         self.assertFalse(data["bridge"]["ok"])
         self.assertIn("not configured", data["bridge"]["message"])
         self.assertEqual((data["cycles"], data["history"], data["monthly"]), ({}, {}, {"all": []}))
+        self.assertFalse(data["map"]["ok"])
         active = self.env["g2p.program.definition"].sudo().search([("program_status", "=", "ACTIVE")])
         self.assertEqual(len(data["programs"]), len(active))
         for prog in data["programs"]:
@@ -224,3 +247,67 @@ class TestAnalyticsData(TransactionCase):
         for p, cycles, label in cases:
             self.env["pbms.analytics"]._set_status([p], cycles)
             self.assertEqual(p["statusLabel"], label, p)
+
+    # ---------- Map ----------
+    def _mock_conn(self, fetches):
+        cursor = MagicMock()
+        cursor.fetchall.side_effect = fetches
+        conn = MagicMock()
+        conn.cursor.return_value.__enter__.return_value = cursor
+        return conn, cursor
+
+    def test_map_without_nsr(self):
+        with patch.object(analytics, "_nsr_db_connect", return_value=None):
+            res = self.env["pbms.analytics"]._map_figures([18])
+        self.assertFalse(res["ok"])
+        self.assertIn("NSIPA_NSR_DB_", res["message"])
+        self.assertEqual(res["cycles"], {})
+
+    def test_map_counts_households_per_state(self):
+        bridge, bridge_cr = self._mock_conn([[
+            ("18", "999918", "HH-KANO", True),
+            ("18", "999918", "HH-NOPOINT", False),
+            ("18", "999918", "HH-MISSING", False),
+            ("18", "999918", "IND-LAGOS", True),    # an individual id: its household's location
+            ("18", "999918", "HH-SEA", False),
+            ("18", "999917", "HH-KANO", False),
+        ]])
+        nsr, nsr_cr = self._mock_conn([
+            # households
+            [("HH-KANO", 12.0, 8.52), ("HH-NOPOINT", None, None), ("HH-SEA", 4.2, 8.4)],
+            # individuals, for the ids no household gave a location for
+            [("IND-LAGOS", 6.38, 3.10)],             # just off the Lagos coast: the nearest-state rule
+        ])
+        with patch.object(analytics, "_bridge_db_connect", return_value=bridge), \
+                patch.object(analytics, "_nsr_db_connect", return_value=nsr):
+            res = self.env["pbms.analytics"]._map_figures([18])
+        self.assertTrue(res["ok"], res["message"])
+        self.assertEqual(res["cycles"]["18"]["999918"], {
+            "states": {"Kano": {"due": 1, "paid": 1}, "Lagos": {"due": 1, "paid": 1}},
+            "notLocated": 2, "outside": 1,
+        })
+        self.assertEqual(res["cycles"]["18"]["999917"]["states"], {"Kano": {"due": 1, "paid": 0}})
+        self.assertEqual(bridge_cr.execute.call_args.args[1], {"benefit_type": "CASH_DIGITAL", "programs": ["18"]})
+        individual_ids = nsr_cr.execute.call_args_list[1].args[1]["ids"]
+        self.assertEqual(sorted(individual_ids), ["HH-MISSING", "HH-NOPOINT", "IND-LAGOS"])
+        bridge.close.assert_called_once()
+        nsr.close.assert_called_once()
+
+    def test_map_read_error_is_reported_not_raised(self):
+        nsr, _cr = self._mock_conn([])
+        bridge = MagicMock()
+        bridge.cursor.return_value.__enter__.return_value.execute.side_effect = Exception("relation does not exist")
+        with patch.object(analytics, "_bridge_db_connect", return_value=bridge), \
+                patch.object(analytics, "_nsr_db_connect", return_value=nsr):
+            res = self.env["pbms.analytics"]._map_figures([18])
+        self.assertFalse(res["ok"])
+        self.assertIn("relation does not exist", res["message"])
+        nsr.close.assert_called_once()
+
+    def test_state_lookup_matches_nsr(self):
+        self.assertEqual(len(nigeria_states.states()), 37)
+        self.assertEqual(nigeria_states.state_name_at(12.0, 8.52), "Kano")
+        self.assertEqual(nigeria_states.state_name_at(9.06, 7.49), "Federal Capital Territory")
+        self.assertEqual(nigeria_states.state_index_at(6.38, 3.10), -1)       # off the drawn coast...
+        self.assertEqual(nigeria_states.state_name_at(6.38, 3.10), "Lagos")   # ...so the nearest state
+        self.assertIsNone(nigeria_states.state_name_at(4.2, 8.4))             # open sea

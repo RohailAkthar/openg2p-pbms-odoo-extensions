@@ -122,6 +122,42 @@ $pba-grid: #dcdfd6;
     .pba_share strong { width: 44px; text-align: right; }
     .pba_chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
 
+    // Households by state (map), laid out like the NSR Analytics map
+    .pba_map_grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    @media (min-width: 992px) { .pba_map_grid { grid-template-columns: minmax(0, 1fr) 240px; } }
+    .pba_map_main { min-width: 0; }
+    .pba_map_svg { display: block; width: 100%; height: auto; border: 1px solid #d0e0d7; border-radius: 8px; }
+    .pba_map_svg path { cursor: default; }
+    .pba_map_passive { pointer-events: none; }
+    svg text.pba_map_label {
+        font-size: 11.5px; font-weight: 500; fill: #10261b;
+        paint-order: stroke; stroke: #ffffff; stroke-width: 2.5px; stroke-linejoin: round;
+    }
+    .pba_map_legend {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px;
+        font-size: 12px; color: #3f5a4c; font-variant-numeric: tabular-nums;
+        span { display: inline-flex; align-items: center; gap: 6px; }
+        i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
+        i.pba_map_none { border: 1px solid #d0e0d7; }
+    }
+    .pba_map_side { min-width: 0;
+        h4 { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #62796b; }
+    }
+    .pba_map_rank { list-style: none; margin: 0; padding: 0;
+        li { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-bottom: 1px solid #e8f1ec; font-size: 13px; color: $pba-text; }
+        li:last-child { border-bottom: 0; }
+        strong { font-variant-numeric: tabular-nums; }
+    }
+    .pba_map_rank_n { width: 16px; flex: none; text-align: right; color: #62796b; font-variant-numeric: tabular-nums; }
+    .pba_map_rank_name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pba_map_stats {
+        display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; margin: 12px 0 0; padding-top: 10px;
+        border-top: 1px solid #d0e0d7; font-size: 12px; color: #62796b;
+        dt { font-weight: 400; }
+        dd { margin: 0; text-align: right; color: $pba-text; font-variant-numeric: tabular-nums; }
+    }
+    .pba_map_source { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid $pba-rule; font-size: 12px; color: $pba-muted; }
+
     // Tooltip
     .pba_tip {
         position: fixed;

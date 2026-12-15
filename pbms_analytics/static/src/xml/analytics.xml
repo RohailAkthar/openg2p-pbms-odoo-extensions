@@ -119,6 +119,62 @@
                     </section>
                 </div>
 
+                <!-- Households by state -->
+                <section class="pba_card pba_map_card">
+                    <t t-set="sm" t-value="stateMap"/>
+                    <h3>Households by state</h3>
+                    <p class="pba_sub">
+                        <t t-if="sm.ok and sm.hasCycle"><t t-esc="fmt.int(sm.located)"/> of <t t-esc="fmt.int(sm.total)"/> households due a payment have map coordinates · hover a state for its count</t>
+                        <t t-else="">Households due a payment this cycle, by the state of their NSR geo-coordinates</t>
+                    </p>
+                    <p t-if="state.shapesError" class="pba_msg" t-esc="state.shapesError"/>
+                    <p t-elif="!sm.ok" class="pba_msg" t-esc="sm.message or 'Map unavailable.'"/>
+                    <div t-else="" class="pba_map_grid">
+                        <div class="pba_map_main">
+                            <svg t-attf-viewBox="0 0 {{sm.width}} {{sm.height}}" class="pba_map_svg" role="img" t-att-aria-label="sm.aria"
+                                 t-attf-style="background: {{MAP.background}}">
+                                <t t-foreach="sm.shapes" t-as="s" t-key="s.name">
+                                    <path t-att-d="s.d" t-att-fill="s.fill" fill-opacity="0.92" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"
+                                          t-on-mousemove="(ev) => this.onStateHover(ev, s, sm.located)" t-on-mouseleave="hideTip"/>
+                                </t>
+                                <!-- Hovered state's border on top of its neighbours -->
+                                <path t-if="sm.hovered" t-att-d="sm.hovered.d" fill="none" t-att-stroke="MAP.gold" stroke-width="3" stroke-linejoin="round" class="pba_map_passive"/>
+                                <t t-foreach="sm.shapes" t-as="s" t-key="'l' + s.name">
+                                    <text t-att-x="s.lx" t-att-y="s.ly" dy="0.35em" text-anchor="middle" class="pba_map_label pba_map_passive"
+                                          t-att-fill="MAP.ink" t-esc="s.short"/>
+                                </t>
+                            </svg>
+                            <div class="pba_map_legend">
+                                <span><i t-attf-style="background: {{MAP.none}}" class="pba_map_none"/>None</span>
+                                <span t-foreach="sm.legend" t-as="l" t-key="l.label"><i t-attf-style="background: {{l.colour}}"/><t t-esc="l.label"/></span>
+                            </div>
+                        </div>
+                        <div class="pba_map_side">
+                            <h4>Most households</h4>
+                            <p t-if="!sm.hasCycle" class="pba_msg">No payment has been sent to the bank yet.</p>
+                            <p t-elif="!sm.ranked.length" class="pba_msg">No household due a payment has map coordinates in the NSR.</p>
+                            <ol t-else="" class="pba_map_rank">
+                                <li t-foreach="sm.ranked" t-as="s" t-key="s.name">
+                                    <span class="pba_map_rank_n" t-esc="s_index + 1"/>
+                                    <span class="pba_map_rank_name" t-esc="s.name"/>
+                                    <strong t-esc="fmt.int(s.due)"/>
+                                </li>
+                            </ol>
+                            <dl class="pba_map_stats">
+                                <dt>States with households</dt>
+                                <dd><t t-esc="sm.statesWith"/> of <t t-esc="sm.statesTotal"/></dd>
+                                <dt>No location recorded</dt>
+                                <dd t-esc="fmt.int(sm.notLocated)"/>
+                                <t t-if="sm.outside">
+                                    <dt>Outside state borders</dt>
+                                    <dd t-esc="fmt.int(sm.outside)"/>
+                                </t>
+                            </dl>
+                        </div>
+                    </div>
+                    <p class="pba_map_source">Source: G2P Bridge (households due a payment) · NSR household geo-coordinates · State borders: Natural Earth (public domain)</p>
+                </section>
+
                 <!-- Programmes at a glance -->
                 <section class="pba_card">
                     <h3>Programmes at a glance</h3>

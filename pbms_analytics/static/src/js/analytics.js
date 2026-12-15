@@ -52,6 +52,89 @@ function niceScale(max, steps = 4) {
     return {max: step * steps, step};
 }
 
+// ---- Households by state (map) ----
+// Same look as the NSR staff portal's Analytics map (NigeriaStateMap.tsx): 5 green steps, gold border on hover.
+const MAP = {
+    none: "#EEF3F0",
+    steps: ["#D7EBDF", "#A9D5BD", "#6FBC95", "#2F9A6B", "#0B5D3B"],
+    gold: "#D98200",
+    ink: "#10261B",
+    background: "#F7FAF8",
+};
+const STATES_URL = "/pbms_analytics/static/src/data/nigeria_states.json";
+const MAP_W = 800;
+const MAP_PAD = 8;
+let statesPromise = null;
+
+// State borders (Natural Earth, same file as the server uses), projected once per browser tab into SVG paths.
+// Outer rings only: holes (the Lagos Lagoon) would show as white blobs on a shaded map.
+function loadStateShapes() {
+    statesPromise =
+        statesPromise ||
+        fetch(STATES_URL)
+            .then((r) => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
+            .then((rows) => {
+                const rings = rows.flatMap((s) => s.polygons.map((p) => p[0]));
+                const xs = rings.flatMap((r) => r.map((p) => p[0]));
+                const ys = rings.flatMap((r) => r.map((p) => p[1]));
+                const [west, east, south, north] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+                // Equirectangular, with longitude shortened by cos(mid-latitude) so the country keeps its shape.
+                const kx = Math.cos((((south + north) / 2) * Math.PI) / 180);
+                const scale = (MAP_W - 2 * MAP_PAD) / ((east - west) * kx);
+                const px = (lng, lat) => [
+                    +(MAP_PAD + (lng - west) * kx * scale).toFixed(1),
+                    +(MAP_PAD + (north - lat) * scale).toFixed(1),
+                ];
+                const height = Math.ceil(2 * MAP_PAD + (north - south) * scale);
+                const shapes = rows.map((s) => {
+                    const [lx, ly] = px(s.label[1], s.label[0]);
+                    return {
+                        name: s.name,
+                        short: s.name === "Federal Capital Territory" ? "FCT" : s.name,
+                        d: s.polygons
+                            .map((p) => "M" + p[0].map(([lng, lat]) => px(lng, lat).join(",")).join("L") + "Z")
+                            .join(""),
+                        lx,
+                        ly,
+                    };
+                });
+                return {width: MAP_W, height, shapes};
+            })
+            .catch((e) => {
+                statesPromise = null; // try again on the next visit
+                throw e;
+            });
+    return statesPromise;
+}
+
+// Upper bounds of up to k shading classes over the non-zero counts (quantiles, as in the NSR map).
+function classBreaks(values, k = 5) {
+    const sorted = values.filter((v) => v > 0).sort((a, b) => a - b);
+    const distinct = [...new Set(sorted)];
+    if (distinct.length <= k) return distinct;
+    const breaks = [];
+    for (let i = 1; i <= k; i++) {
+        const v = sorted[Math.ceil((i / k) * sorted.length) - 1];
+        if (!breaks.includes(v)) breaks.push(v);
+    }
+    return breaks;
+}
+const classOf = (value, breaks) => (value > 0 ? breaks.findIndex((b) => value <= b) : -1);
+const classLabels = (breaks) =>
+    breaks.map((b, i) => {
+        const from = i === 0 ? 1 : breaks[i - 1] + 1;
+        return from === b ? fmtInt(b) : `${fmtInt(from)}–${fmtInt(b)}`;
+    });
+// Spread m classes over the 5 steps, so 2 classes are light and dark rather than the two palest.
+const stepColours = (m) =>
+    m <= 1
+        ? [MAP.steps[3]]
+        : Array.from({length: m}, (_, i) => MAP.steps[Math.round((i * (MAP.steps.length - 1)) / (m - 1))]);
+const households = (n) => `${fmtInt(n)} household${n === 1 ? "" : "s"}`;
+
 // Ring segment from angle a0 to a1 (radians, clockwise from 12 o'clock).
 function arcPath(cx, cy, r0, r1, a0, a1) {
     const p = (r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
@@ -70,15 +153,30 @@ export class PbmsAnalytics extends Component {
     setup() {
         this.C = C;
         this.fmt = {int: fmtInt, pct: fmtPct, count: fmtCount, naira: fmtNaira, month: monLong};
-        this.state = useState({tip: null, focus: null, allowed: false, data: null, loading: false, error: null, sel: "all", cycleId: null});
+        this.MAP = MAP;
+        this.state = useState({
+            tip: null, focus: null, allowed: false, data: null, loading: false, error: null, sel: "all", cycleId: null,
+            hoverState: null, shapesError: null,
+        });
+        // Projected state borders: large and never changed, so kept out of the reactive state.
+        this.shapes = null;
         this.orm = useService("orm");
         const user = useService("user");
         onWillStart(async () => {
             this.state.allowed = await user.hasGroup(ACCESS_GROUP);
             if (this.state.allowed) {
-                await this.load();
+                await Promise.all([this.load(), this.loadShapes()]);
             }
         });
+    }
+
+    async loadShapes() {
+        try {
+            this.shapes = await loadStateShapes();
+            this.state.shapesError = null;
+        } catch (e) {
+            this.state.shapesError = `State borders could not be loaded (${(e && e.message) || e}).`;
+        }
     }
 
     // Live figures from PBMS and the G2P Bridge DB (models/analytics.py).
@@ -293,6 +391,74 @@ export class PbmsAnalytics extends Component {
         });
     }
 
+    // ---- Households by state: the selected cycle, or each selected programme's latest cycle ----
+    get stateMap() {
+        const map = this.data.map || {ok: false, message: "", cycles: {}};
+        const past = this.pastCycle;
+        const picks = past
+            ? [[this.state.sel, String(past.cycleId)]]
+            : this.selectedPrograms
+                  .map((p) => [String(p.id), this.data.cycles[String(p.id)]])
+                  .filter(([, cy]) => cy)
+                  .map(([pid, cy]) => [pid, String(cy.cycleId)]);
+        const counts = {};
+        let notLocated = 0;
+        let outside = 0;
+        for (const [pid, cid] of picks) {
+            const c = ((map.cycles || {})[pid] || {})[cid];
+            if (!c) continue;
+            notLocated += c.notLocated || 0;
+            outside += c.outside || 0;
+            for (const [name, v] of Object.entries(c.states || {})) {
+                const s = (counts[name] = counts[name] || {due: 0, paid: 0});
+                s.due += v.due;
+                s.paid += v.paid;
+            }
+        }
+        const located = Object.values(counts).reduce((s, v) => s + v.due, 0);
+        const breaks = classBreaks(Object.values(counts).map((v) => v.due));
+        const colours = stepColours(breaks.length);
+        const shapes = (this.shapes ? this.shapes.shapes : []).map((sh) => {
+            const v = counts[sh.name] || {due: 0, paid: 0};
+            const cls = classOf(v.due, breaks);
+            return {...sh, due: v.due, paid: v.paid, fill: cls < 0 ? MAP.none : colours[cls]};
+        });
+        const ranked = shapes.filter((s) => s.due > 0).sort((a, b) => b.due - a.due);
+        return {
+            ok: Boolean(map.ok),
+            message: map.message,
+            hasCycle: picks.length > 0,
+            width: this.shapes ? this.shapes.width : MAP_W,
+            height: this.shapes ? this.shapes.height : 0,
+            shapes,
+            hovered: shapes.find((s) => s.name === this.state.hoverState) || null,
+            ranked: ranked.slice(0, 10),
+            statesWith: ranked.length,
+            statesTotal: shapes.length,
+            located,
+            total: located + notLocated + outside,
+            notLocated,
+            outside,
+            legend: classLabels(breaks).map((label, i) => ({label, colour: colours[i]})),
+            aria:
+                "Map of Nigeria's states shaded by households due a payment. " +
+                ranked
+                    .slice(0, 5)
+                    .map((s) => `${s.name}: ${households(s.due)}`)
+                    .join("; "),
+        };
+    }
+
+    onStateHover(ev, s, located) {
+        this.state.hoverState = s.name;
+        this.showTip(ev, [
+            s.name,
+            `${households(s.due)} due`,
+            s.due ? `${fmtInt(s.paid)} paid (${fmtPct((s.paid / s.due) * 100)})` : "",
+            s.due && located ? `${((s.due / located) * 100).toFixed(1)}% of located` : "",
+        ]);
+    }
+
     // ---- Tooltip ----
     showTip(ev, lines) {
         const w = 260;
@@ -303,6 +469,7 @@ export class PbmsAnalytics extends Component {
     hideTip() {
         this.state.tip = null;
         this.state.focus = null;
+        this.state.hoverState = null;
     }
 
     onTrendHover(ev, p) {
