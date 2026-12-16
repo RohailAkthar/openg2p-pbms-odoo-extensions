@@ -98,9 +98,9 @@
                                 </li>
                             </ol>
                             <dl class="pba_map_stats">
-                                <dt>States with households</dt>
+                                <dt>States reached</dt>
                                 <dd><t t-esc="sm.statesWith"/> of <t t-esc="sm.statesTotal"/></dd>
-                                <dt>No location recorded</dt>
+                                <dt>Households without a location</dt>
                                 <dd t-esc="fmt.int(sm.notLocated)"/>
                                 <t t-if="sm.outside">
                                     <dt>Outside state borders</dt>

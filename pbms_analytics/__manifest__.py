@@ -1,7 +1,7 @@
 {
     "name": "PBMS Analytics",
     "category": "G2P",
-    "version": "1.3.1",
+    "version": "1.3.2",
     "summary": "Analytics dashboard for PBMS, visible to System Administration",
     "description": """
 Leadership Analytics page in the PBMS WORKSPACE sidebar, filterable by programme: beneficiaries
