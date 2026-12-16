@@ -61,8 +61,8 @@
                     <t t-set="sm" t-value="stateMap"/>
                     <h3>Households by state</h3>
                     <p class="pba_sub">
-                        <t t-if="sm.ok and sm.hasCycle"><t t-esc="fmt.int(sm.located)"/> of <t t-esc="fmt.int(sm.total)"/> households due a payment have map coordinates · hover a state for its count</t>
-                        <t t-else="">Households due a payment this cycle, by the state of their NSR geo-coordinates</t>
+                        <t t-if="sm.ok and sm.hasCycle"><t t-esc="fmt.int(sm.located)"/> of <t t-esc="fmt.int(sm.total)"/> households in this cycle have map coordinates · hover a state for its count</t>
+                        <t t-else="">Households in this payment cycle, by the state of their NSR geo-coordinates</t>
                     </p>
                     <p t-if="state.shapesError" class="pba_msg" t-esc="state.shapesError"/>
                     <p t-elif="!sm.ok" class="pba_msg" t-esc="sm.message or 'Map unavailable.'"/>
@@ -89,7 +89,7 @@
                         <div class="pba_map_side">
                             <h4>Most households</h4>
                             <p t-if="!sm.hasCycle" class="pba_msg">No payment has been sent to the bank yet.</p>
-                            <p t-elif="!sm.ranked.length" class="pba_msg">No household due a payment has map coordinates in the NSR.</p>
+                            <p t-elif="!sm.ranked.length" class="pba_msg">No household in this cycle has map coordinates in the NSR.</p>
                             <ol t-else="" class="pba_map_rank">
                                 <li t-foreach="sm.ranked" t-as="s" t-key="s.name">
                                     <span class="pba_map_rank_n" t-esc="s_index + 1"/>
@@ -109,7 +109,7 @@
                             </dl>
                         </div>
                     </div>
-                    <p class="pba_map_source">Source: G2P Bridge (households due a payment) · NSR household geo-coordinates · State borders: Natural Earth (public domain)</p>
+                    <p class="pba_map_source">Source: G2P Bridge (households in the payment cycle) · NSR household geo-coordinates · State borders: Natural Earth (public domain)</p>
                 </section>
 
                 <div class="pba_row">
@@ -148,7 +148,7 @@
                     <section class="pba_card pba_w1">
                         <h3>Who was paid this cycle</h3>
                         <t t-set="cy" t-value="cycle"/>
-                        <p class="pba_sub" t-if="cy"><t t-esc="fmt.count(cy.due)"/> beneficiaries due a payment · <t t-esc="cy.cycleName"/></p>
+                        <p class="pba_sub" t-if="cy"><t t-esc="fmt.count(cy.due)"/> beneficiaries in this cycle · <t t-esc="cy.cycleName"/></p>
                         <p t-if="!bridgeOk" class="pba_msg">Payment figures unavailable.</p>
                         <p t-elif="!cy" class="pba_msg">No payment has been sent to the bank yet.</p>
                         <t t-else="">
@@ -157,7 +157,7 @@
                                 <svg t-attf-viewBox="0 0 {{oc.S}} {{oc.S}}" class="pba_donut_svg" role="img" aria-label="Donut of this cycle's payments by outcome">
                                     <t t-foreach="oc.drawn" t-as="r" t-key="r.label">
                                         <path t-att-d="r.d" t-att-fill="r.color"
-                                              t-on-mousemove="(ev) => this.showTip(ev, [r.label, fmt.int(r.value) + ' beneficiaries', fmt.pct(r.pct) + ' of due'])"
+                                              t-on-mousemove="(ev) => this.showTip(ev, [r.label, fmt.int(r.value) + ' beneficiaries', fmt.pct(r.pct) + ' of this cycle'])"
                                               t-on-mouseleave="hideTip"/>
                                     </t>
                                     <text t-att-x="oc.R" t-att-y="oc.R" dy="0.1em" text-anchor="middle" class="pba_big" t-esc="oc.centre"/>

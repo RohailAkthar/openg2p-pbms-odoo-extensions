@@ -297,7 +297,7 @@ export class PbmsAnalytics extends Component {
                 key: "paid",
                 label: "Paid this cycle",
                 value: cy ? fmtCount(cy.paid) : "—",
-                note: cy ? `${fmtPct(cy.due ? (cy.paid / cy.due) * 100 : 0)} of the ${fmtCount(cy.due)} due` : na,
+                note: cy ? `${fmtPct(cy.due ? (cy.paid / cy.due) * 100 : 0)} of the ${fmtCount(cy.due)} in this cycle` : na,
                 bar: cy && cy.due ? (cy.paid / cy.due) * 100 : null,
             },
             {
@@ -441,7 +441,7 @@ export class PbmsAnalytics extends Component {
             outside,
             legend: classLabels(breaks).map((label, i) => ({label, colour: colours[i]})),
             aria:
-                "Map of Nigeria's states shaded by households due a payment. " +
+                "Map of Nigeria's states shaded by households in this payment cycle. " +
                 ranked
                     .slice(0, 5)
                     .map((s) => `${s.name}: ${households(s.due)}`)
@@ -453,7 +453,7 @@ export class PbmsAnalytics extends Component {
         this.state.hoverState = s.name;
         this.showTip(ev, [
             s.name,
-            `${households(s.due)} due`,
+            `${households(s.due)} in this cycle`,
             s.due ? `${fmtInt(s.paid)} paid (${fmtPct((s.paid / s.due) * 100)})` : "",
             s.due && located ? `${((s.due / located) * 100).toFixed(1)}% of located` : "",
         ]);
