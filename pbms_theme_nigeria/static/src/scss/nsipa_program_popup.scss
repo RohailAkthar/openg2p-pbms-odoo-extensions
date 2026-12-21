@@ -864,6 +864,34 @@ body:has(.nsipa_prog_detail) .o_dialog .modal-dialog:has([name="pbms_domain"]) {
         background-repeat: no-repeat;
         background-position: right 12px center;
     }
+    // "is in" / "is not in" value (web.TreeEditor.List): one box holding the chosen values as tags plus a
+    // dropdown to add more. The 40px rule above squeezed the tags to a sliver; let this box grow, keep the
+    // tags full width, and drop the inner dropdown's own border so it is one box, not two.
+    .o_tree_editor_condition .o_input.d-flex.flex-wrap {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 40px;
+        padding: 4px 8px;
+        line-height: 1.4;
+        align-items: center;
+        .o_tag {
+            flex: 0 0 auto;
+            max-width: 100%;
+            margin: 0;
+        }
+        > .flex-grow-1 {
+            flex: 1 1 140px;
+            min-width: 140px;
+        }
+        > .flex-grow-1 select,
+        > .flex-grow-1 .o_input {
+            height: 30px;
+            min-height: 30px;
+            border: 0;
+            line-height: 30px;
+            padding-left: 6px;
+        }
+    }
     // Value cell grows to fill the row.
     .o_tree_editor_editor,
     .o_ds_value_cell {
